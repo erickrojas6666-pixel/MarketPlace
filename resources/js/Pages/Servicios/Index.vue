@@ -5,6 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import AvatarUsuario from '@/Components/AvatarUsuario.vue'
 import BuscadorUbicacion from '@/Components/BuscadorUbicacion.vue'
 import MapaUbicacion from '@/Components/MapaUbicacion.vue'
+import SolicitarServicio from '@/Components/SolicitarServicio.vue'
 import { useGeolocalizacion, redondear } from '@/composables/useGeolocalizacion'
 
 const props = defineProps({
@@ -86,6 +87,9 @@ const quitarUbicacion = () => {
 }
 
 const precioDe = (s) => s?.precio_base ?? null
+
+/* ---------- Solicitar un servicio (ventana compartida) ---------- */
+const servicioASolicitar = ref(null)
 
 /* ---------- Pines de servicios en el mapa ---------- */
 // Solo hay ubicación aproximada (unos 110 m) cuando se busca por ubicación.
@@ -543,15 +547,24 @@ const iconoDe = (categoria) => {
                   </div>
                 </div>
 
-                <!-- Los pedidos se crean desde el dashboard; invitados deben iniciar sesión -->
-                <Link
-                  :href="estaAutenticado ? route('dashboard') : route('login')"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl shadow-sm transition-all duration-200 active:scale-95"
-                  :class="estaAutenticado
-                    ? 'bg-principal text-white hover:bg-slate-800'
-                    : 'bg-acento text-principal hover:bg-yellow-400'"
+                <!-- Con sesión: abre la ventana de solicitud. Invitados: deben iniciar sesión. -->
+                <button
+                  v-if="estaAutenticado"
+                  type="button"
+                  @click="servicioASolicitar = servicio"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl shadow-sm transition-all duration-200 active:scale-95 bg-principal text-white hover:bg-slate-800"
                 >
-                  {{ estaAutenticado ? 'Solicitar desde mi panel' : 'Inicia sesión para solicitar' }}
+                  Solicitar
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.flecha" />
+                  </svg>
+                </button>
+                <Link
+                  v-else
+                  :href="route('login')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl shadow-sm transition-all duration-200 active:scale-95 bg-acento text-principal hover:bg-yellow-400"
+                >
+                  Inicia sesión para solicitar
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.flecha" />
                   </svg>
@@ -583,6 +596,9 @@ const iconoDe = (categoria) => {
         </section>
 
       </div>
+
+      <!-- Ventana para solicitar el servicio elegido -->
+      <SolicitarServicio :servicio="servicioASolicitar" @cerrar="servicioASolicitar = null" />
     </div>
   </component>
 </template>

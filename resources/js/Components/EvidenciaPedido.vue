@@ -8,10 +8,14 @@ import SubidorFoto from '@/Components/SubidorFoto.vue'
  * Evidencia fotográfica de un pedido (antes / durante / después). Es PRIVADA: solo la ven
  * el cliente y el prestador del pedido (y el mediador si hay disputa). Las imágenes se
  * piden a /evidencias/{id}, que autoriza y redirige a una URL firmada de pocos minutos.
+ *
+ * Con `solo-icono` el botón se muestra únicamente como ícono de cámara (el texto queda
+ * como ayuda al pasar el mouse y para lectores de pantalla).
  */
 const props = defineProps({
   pedidoId: { type: Number, required: true },
   etiqueta: { type: String, default: 'Fotos del trabajo' },
+  soloIcono: { type: Boolean, default: false },
 })
 
 const FASES = [
@@ -88,13 +92,17 @@ const eliminar = async (foto) => {
 <template>
   <button
     type="button"
-    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-niebla text-principal text-xs font-bold rounded-xl border-2 border-slate-200 hover:border-principal/40 transition active:scale-95"
+    :class="soloIcono
+      ? 'w-10 h-10 inline-flex items-center justify-center bg-white hover:bg-niebla text-principal rounded-xl border-2 border-slate-200 hover:border-principal/40 transition active:scale-95'
+      : 'inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-niebla text-principal text-xs font-bold rounded-xl border-2 border-slate-200 hover:border-principal/40 transition active:scale-95'"
+    :title="etiqueta"
+    :aria-label="etiqueta"
     @click="abrir"
   >
-    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <svg :class="soloIcono ? 'w-5 h-5' : 'w-3.5 h-3.5'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
     </svg>
-    {{ etiqueta }}
+    <template v-if="!soloIcono">{{ etiqueta }}</template>
   </button>
 
   <Modal :show="abierto" max-width="2xl" @close="abierto = false">
