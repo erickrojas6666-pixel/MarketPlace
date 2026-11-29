@@ -87,6 +87,34 @@ const quitarUbicacion = () => {
 
 const precioDe = (s) => s?.precio_base ?? null
 
+/* ---------- Pines de servicios en el mapa ---------- */
+// Solo hay ubicación aproximada (unos 110 m) cuando se busca por ubicación.
+const puntosMapa = computed(() =>
+  lista.value
+    .filter((s) => s.lat_aprox != null && s.lng_aprox != null)
+    .map((s) => ({
+      id: s.id,
+      titulo: s.titulo,
+      categoria: s.categoria?.nombre || 'General',
+      lat: Number(s.lat_aprox),
+      lng: Number(s.lng_aprox),
+    }))
+)
+
+// Al presionar "Ver detalles" en el globo: baja a la tarjeta y la resalta unos segundos.
+const servicioResaltado = ref(null)
+let temporizadorResalte = null
+
+const irAlServicio = async (id) => {
+  await nextTick()
+  const tarjeta = document.getElementById('servicio-' + id)
+  if (!tarjeta) return
+  tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  servicioResaltado.value = id
+  clearTimeout(temporizadorResalte)
+  temporizadorResalte = setTimeout(() => (servicioResaltado.value = null), 2500)
+}
+
 /* ---------- Lupa: busca el texto cerca del usuario y sube la vista al mapa ---------- */
 const campoBusqueda = ref(null)
 const seccionGps = ref(null)
@@ -381,8 +409,16 @@ const iconoDe = (categoria) => {
             Mostrando prestadores que atienden tu zona, del más cercano al más lejano.
           </p>
 
-          <!-- Tu punto de búsqueda y el radio (los prestadores nunca muestran su ubicación exacta) -->
-          <MapaUbicacion v-if="hayUbicacion" :lat="lat" :lng="lng" :radio-km="Number(radioKm)" altura="560px" />
+          <!-- Tu punto de búsqueda, el radio y los pines de servicios (ubicación aproximada, nunca exacta) -->
+          <MapaUbicacion
+            v-if="hayUbicacion"
+            :lat="lat"
+            :lng="lng"
+            :radio-km="Number(radioKm)"
+            :puntos="puntosMapa"
+            altura="560px"
+            @ver-servicio="irAlServicio"
+          />
 
           <p class="text-xs text-gris-medio flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -431,8 +467,10 @@ const iconoDe = (categoria) => {
           <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <article
               v-for="servicio in lista"
+              :id="'servicio-' + servicio.id"
               :key="servicio.id"
-              class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-md hover:shadow-2xl hover:border-principal/40 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between"
+              class="scroll-mt-28 bg-white rounded-2xl border-2 border-slate-200/90 shadow-md hover:shadow-2xl hover:border-principal/40 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between"
+              :class="servicioResaltado === servicio.id ? '!border-acento ring-4 ring-acento/50' : ''"
             >
               <!-- Portada: primera foto del portafolio; lleva al perfil público del prestador -->
               <Link
