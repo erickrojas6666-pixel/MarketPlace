@@ -6,6 +6,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
  * - Modo lectura: muestra un punto y, si se indica, el radio de búsqueda con efecto radar.
  * - Modo editable: se puede arrastrar el marcador o tocar el mapa para fijar la ubicación.
  * - Botones Mapa / Satélite, 3D, brújula (muestra una N roja hacia el norte) y volver a mi ubicación.
+ * - Pines azules de servicios (prop "puntos"): se encienden cuando pasa la línea del radar.
+ *   Al hacer clic en un pin se fija y sale un globo con "Ver detalles →".
  *
  * MapLibre se descarga solo cuando se usa un mapa (carga diferida). Su worker
  * (maplibre-gl-worker.mjs) se indica de forma explícita para que Vite lo encuentre.
@@ -19,9 +21,11 @@ const props = defineProps({
   radioKm: { type: Number, default: null },
   editable: { type: Boolean, default: false },
   altura: { type: String, default: '420px' },
+  // Servicios a mostrar como pines: [{ id, titulo, categoria, lat, lng }]
+  puntos: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['cambiar'])
+const emit = defineEmits(['cambiar', 'ver-servicio'])
 
 const contenedor = ref(null)
 const fallo = ref(false)
@@ -52,6 +56,11 @@ const SEGUNDOS_POR_VUELTA = 4
 const PASOS_ESTELA = 18
 const GRADOS_POR_PASO = 3.5
 
+// Ajustes de los pines de servicios.
+const GRADOS_APAGADO = 250 // grados que tarda un pin en apagarse tras pasar la línea
+const GRADOS_DESTELLO = 35 // grados en los que el pin "crece" al encenderse
+const SEPARACION_PX = 28 // separación en abanico cuando varios pines están en el mismo punto
+
 let maplibregl = null
 let mapa = null
 let marcador = null
@@ -64,6 +73,12 @@ let ultimoCuadro = 0
 let textosOriginales = null
 let textosCambiados = false
 let temporizadorNorte = null
+
+// Pines de servicios.
+let pines = [] // { id, titulo, categoria, lat, lng, dx, rumbo, el, cuerpo, marcador }
+let fijadoId = null
+let globo = null
+let ultimosGrados = 0
 
 const reducirMovimiento =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -91,6 +106,13 @@ const puntoEn = (lat, lng, radioKm, grados) => {
     lng + (radioKm * Math.sin(a)) / (111.32 * Math.cos((lat * Math.PI) / 180)),
     lat + (radioKm * Math.cos(a)) / 110.574,
   ]
+}
+
+// Dirección (grados 0-360, 0 = norte, en sentido del reloj) desde un punto hacia otro.
+const rumboDesde = (lat0, lng0, lat1, lng1) => {
+  const este = (lng1 - lng0) * Math.cos((lat0 * Math.PI) / 180) * 111.32
+  const norte = (lat1 - lat0) * 110.574
+  return ((Math.atan2(este, norte) * 180) / Math.PI + 360) % 360
 }
 
 // Círculo (polígono) a partir de un centro y un radio en km.
@@ -141,12 +163,195 @@ const figurasRadar = (grados) => {
   return { type: 'FeatureCollection', features: piezas }
 }
 
+/* ---------- Pines de servicios ---------- */
+
+// Pin azul (mismo dibujo que el amarillo) en dos niveles: raíz + botón "cuerpo".
+// La opacidad y la escala se aplican al cuerpo, no a la raíz (MapLibre puede tocar la raíz).
+const crearElementoPin = (titulo) => {
+  const el = document.createElement('div')
+  el.className = 'mapa-ou-pin'
+
+  const cuerpo = document.createElement('button')
+  cuerpo.type = 'button'
+  cuerpo.className = 'mapa-ou-pin-cuerpo'
+  cuerpo.setAttribute('aria-label', `Ver servicio: ${titulo}`)
+  cuerpo.innerHTML =
+    '<span class="mapa-ou-pin-aro"></span>' +
+    '<svg viewBox="0 0 36 48" aria-hidden="true">' +
+    '<path d="M18 1.5C9 1.5 1.5 8.9 1.5 18c0 12 16.5 28.5 16.5 28.5S34.5 30 34.5 18C34.5 8.9 27 1.5 18 1.5z" ' +
+    'fill="#2F80ED" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<circle cx="18" cy="18" r="7" fill="#ffffff"/>' +
+    '</svg>'
+
+  el.appendChild(cuerpo)
+  return { el, cuerpo }
+}
+
+// Enciende y apaga cada pin según la posición de la línea del radar.
+const actualizarPines = (grados) => {
+  for (const p of pines) {
+    const fijo = p.id === fijadoId
+    let opacidad = 1
+    let escala = 1
+
+    if (fijo) {
+      escala = 1.1
+    } else if (!reducirMovimiento) {
+      const desde = (grados - p.rumbo + 360) % 360
+      opacidad = desde < GRADOS_APAGADO ? 1 - desde / GRADOS_APAGADO : 0
+      escala = 1 + 0.3 * Math.max(0, 1 - desde / GRADOS_DESTELLO)
+    }
+
+    p.cuerpo.style.opacity = String(opacidad)
+    p.cuerpo.style.transform = `scale(${escala})`
+    p.cuerpo.style.pointerEvents = fijo || opacidad > 0.12 ? 'auto' : 'none'
+  }
+}
+
+const soltarPin = () => {
+  fijadoId = null
+  if (globo) {
+    const g = globo
+    globo = null
+    g.remove()
+  }
+  for (const p of pines) p.el.classList.remove('mapa-ou-pin-fijo')
+  actualizarPines(ultimosGrados)
+}
+
+// El globo se arma con textContent: los títulos los escriben los prestadores.
+const contenidoGlobo = (pin) => {
+  const caja = document.createElement('div')
+  caja.className = 'mapa-ou-globo-cont'
+
+  const categoria = document.createElement('span')
+  categoria.className = 'mapa-ou-globo-cat'
+  categoria.textContent = pin.categoria
+
+  const titulo = document.createElement('p')
+  titulo.className = 'mapa-ou-globo-titulo'
+  titulo.textContent = pin.titulo
+
+  const boton = document.createElement('button')
+  boton.type = 'button'
+  boton.className = 'mapa-ou-globo-boton'
+  boton.textContent = 'Ver detalles →'
+  boton.addEventListener('click', () => emit('ver-servicio', pin.id))
+
+  caja.append(categoria, titulo, boton)
+  return caja
+}
+
+// Separación del globo respecto al pin, según hacia dónde se abra (y el desplazamiento en abanico).
+const separacionGlobo = (dx) => ({
+  top: [dx, 10],
+  'top-left': [dx, 10],
+  'top-right': [dx, 10],
+  bottom: [dx, -46],
+  'bottom-left': [dx, -46],
+  'bottom-right': [dx, -46],
+  left: [dx + 16, -22],
+  right: [dx - 16, -22],
+  center: [dx, -22],
+})
+
+const fijarPin = (pin) => {
+  soltarPin()
+  fijadoId = pin.id
+  pin.el.classList.add('mapa-ou-pin-fijo')
+
+  const popup = new maplibregl.Popup({
+    closeOnClick: false,
+    closeButton: true,
+    className: 'mapa-ou-globo',
+    maxWidth: '260px',
+    offset: separacionGlobo(pin.dx),
+  })
+    .setLngLat([pin.lng, pin.lat])
+    .setDOMContent(contenidoGlobo(pin))
+    .addTo(mapa)
+
+  // La × del globo suelta el pin.
+  popup.on('close', () => {
+    if (globo === popup) soltarPin()
+  })
+
+  globo = popup
+  actualizarPines(ultimosGrados)
+}
+
+const alternarPin = (pin) => {
+  if (fijadoId === pin.id) soltarPin()
+  else fijarPin(pin)
+}
+
+const limpiarPines = () => {
+  soltarPin()
+  for (const p of pines) p.marcador.remove()
+  pines = []
+}
+
+const dibujarPines = () => {
+  if (!mapa || !cargado) return
+
+  const lista = Array.isArray(props.puntos) ? props.puntos : []
+  if (!tienePunto() || !(props.radioKm > 0) || lista.length === 0) {
+    limpiarPines()
+    return
+  }
+
+  limpiarPines()
+
+  // Pines en el mismo punto (p. ej. dos servicios del mismo prestador) se abren en abanico.
+  const grupos = {}
+  for (const pt of lista) {
+    if (!Number.isFinite(pt.lat) || !Number.isFinite(pt.lng)) continue
+    const clave = `${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`
+    ;(grupos[clave] ||= []).push(pt)
+  }
+
+  for (const grupo of Object.values(grupos)) {
+    grupo.forEach((pt, i) => {
+      const dx = (i - (grupo.length - 1) / 2) * SEPARACION_PX
+      const { el, cuerpo } = crearElementoPin(pt.titulo)
+
+      const pin = {
+        id: pt.id,
+        titulo: pt.titulo,
+        categoria: pt.categoria,
+        lat: pt.lat,
+        lng: pt.lng,
+        dx,
+        rumbo: rumboDesde(props.lat, props.lng, pt.lat, pt.lng),
+        el,
+        cuerpo,
+        marcador: null,
+      }
+
+      cuerpo.addEventListener('click', (e) => {
+        e.stopPropagation()
+        alternarPin(pin)
+      })
+
+      pin.marcador = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [dx, 0] })
+        .setLngLat([pt.lng, pt.lat])
+        .addTo(mapa)
+
+      pines.push(pin)
+    })
+  }
+
+  actualizarPines(ultimosGrados)
+}
+
 const pintarRadar = (tiempo) => {
   animacion = requestAnimationFrame(pintarRadar)
   if (tiempo - ultimoCuadro < 33) return // unos 30 cuadros por segundo es suficiente
   ultimoCuadro = tiempo
   const grados = (((tiempo / 1000) / SEGUNDOS_POR_VUELTA) * 360) % 360
+  ultimosGrados = grados
   mapa?.getSource('radar')?.setData(figurasRadar(grados))
+  actualizarPines(grados)
 }
 
 const detenerRadar = () => {
@@ -194,6 +399,7 @@ const dibujar = () => {
     mapa.getSource('radar')?.setData(VACIO)
     ultimoRadio = null
     perdido.value = false
+    limpiarPines()
     mapa.jumpTo({ center: CENTRO, zoom: 10 })
     return
   }
@@ -244,6 +450,7 @@ const dibujar = () => {
   }
 
   ultimoRadio = props.radioKm
+  dibujarPines()
 }
 
 // Botón "volver a mi ubicación": regresa al punto (y a su círculo de cobertura si lo hay).
@@ -543,10 +750,12 @@ onMounted(async () => {
 })
 
 watch(() => [props.lat, props.lng, props.radioKm], dibujar)
+watch(() => props.puntos, dibujarPines)
 
 onBeforeUnmount(() => {
   detenerRadar()
   clearTimeout(temporizadorNorte)
+  limpiarPines()
   mapa?.remove()
   mapa = marcador = radar = textosOriginales = null
   cargado = false
@@ -737,6 +946,135 @@ onBeforeUnmount(() => {
     transform: scale(1.9);
     opacity: 0;
   }
+}
+
+/* Pines azules de servicios: se encienden con la línea del radar. */
+.mapa-ou-pin {
+  width: 32px;
+  height: 43px;
+  pointer-events: none;
+}
+
+.mapa-ou-pin-cuerpo {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 43px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+.mapa-ou-pin-cuerpo svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 43px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
+}
+
+.mapa-ou-pin-cuerpo svg path {
+  transition: stroke 0.2s ease;
+}
+
+/* Aro en el suelo: solo se ve cuando el pin está fijado. */
+.mapa-ou-pin-aro {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 30px;
+  height: 12px;
+  margin-left: -15px;
+  border-radius: 9999px;
+  border: 2px solid #edb10c;
+  background: rgba(237, 177, 12, 0.3);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mapa-ou-pin-fijo .mapa-ou-pin-aro {
+  opacity: 1;
+}
+
+.mapa-ou-pin-fijo .mapa-ou-pin-cuerpo svg path {
+  stroke: #edb10c;
+}
+
+/* Globo con el título del servicio y "Ver detalles". */
+.mapa-ou-globo .maplibregl-popup-content {
+  padding: 12px 14px;
+  min-width: 170px;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(20, 48, 93, 0.3);
+  font-family: inherit;
+}
+
+.mapa-ou-globo .maplibregl-popup-close-button {
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+  color: #757676;
+  border-radius: 0 14px 0 8px;
+}
+
+.mapa-ou-globo .maplibregl-popup-close-button:hover {
+  background: #d8e4f2;
+  color: #14305d;
+}
+
+.mapa-ou-globo-cont {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-right: 14px;
+}
+
+.mapa-ou-globo-cat {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(20, 48, 93, 0.15);
+  background: #d8e4f2;
+  color: #14305d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mapa-ou-globo-titulo {
+  margin: 0;
+  color: #14305d;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.mapa-ou-globo-boton {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #14305d;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mapa-ou-globo-boton:hover {
+  background: #1e293b;
+}
+
+.mapa-ou-globo-boton:active {
+  transform: scale(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {
