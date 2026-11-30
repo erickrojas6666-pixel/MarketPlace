@@ -1,8 +1,7 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
-import BuscadorUbicacion from '@/Components/BuscadorUbicacion.vue'
 import EvidenciaPedido from '@/Components/EvidenciaPedido.vue'
 import ChatPedido from '@/Components/ChatPedido.vue'
 import { usarNoLeidos } from '@/composables/useChat'
@@ -66,6 +65,8 @@ const iconos = {
   alerta: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
   flecha: 'M13 7l5 5m0 0l-5 5m5-5H6',
   info: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  cuadros: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z',
+  lista: 'M4 6h16M4 12h16M4 18h16',
   estrella: 'M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z',
 }
 
@@ -140,9 +141,64 @@ const pedidosCompletadosCliente = computed(
   () => props.misPedidos.filter((p) => ['completado', 'confirmado'].includes(p.estado)).length
 )
 const serviciosActivos = computed(() => props.servicios.filter((s) => s.activo).length)
-const pedidosPorAtender = computed(
-  () => props.pedidos.filter((p) => ['pendiente', 'aceptado', 'pagado', 'en_progreso', 'en_disputa'].includes(p.estado)).length
-)
+
+/* ---------- Comunes: progreso, mensajes y detalles ---------- */
+const TONOS = {
+  atencion: 'bg-amber-50 text-amber-800 border-amber-200',
+  neutro: 'bg-niebla text-principal border-principal/10',
+  exito: 'bg-green-50 text-green-800 border-green-200',
+  peligro: 'bg-red-50 text-red-700 border-red-200',
+  disputa: 'bg-orange-50 text-orange-800 border-orange-200',
+}
+
+// Ícono (dentro de un círculo de color) que acompaña al mensaje de cada pedido.
+const ICONO_TONO = {
+  atencion: iconos.alerta,
+  neutro: iconos.info,
+  exito: iconos.check,
+  peligro: iconos.cerrar,
+  disputa: iconos.alerta,
+}
+const CHIP_TONO = {
+  atencion: 'bg-amber-100 text-amber-600',
+  neutro: 'bg-white text-principal',
+  exito: 'bg-green-100 text-green-600',
+  peligro: 'bg-red-100 text-red-600',
+  disputa: 'bg-orange-100 text-orange-600',
+}
+
+// Barra de progreso de 5 tramos.
+const PASOS = { pendiente: 1, aceptado: 2, pagado: 2, en_progreso: 3, en_disputa: 4, completado: 4, confirmado: 5 }
+const pasoDe = (p) => PASOS[p.estado] ?? 0
+
+const NOMBRES_PASO = ['Solicitado', 'Aceptado', 'En progreso', 'Completado', 'Confirmado']
+const nombrePaso = (p) => {
+  if (p.estado === 'en_disputa') return 'En disputa'
+  if (p.estado === 'pagado') return 'Pagado'
+  return NOMBRES_PASO[pasoDe(p) - 1] || ''
+}
+
+const claseTramo = (paso, indice) => {
+  if (paso === 5 || indice < paso - 1) return 'bg-principal'
+  if (indice === paso - 1) return 'bg-acento'
+  return 'bg-slate-200'
+}
+
+// Franja de color a la izquierda de la tarjeta según cómo va el pedido.
+const bordeIzquierdo = (estado) => {
+  if (['rechazado', 'cancelado'].includes(estado)) return 'border-l-red-300'
+  if (['completado', 'confirmado'].includes(estado)) return 'border-l-green-500'
+  if (estado === 'en_progreso') return 'border-l-[#1d4a8a]'
+  return 'border-l-acento'
+}
+
+// Datos extra del pedido (botón de detalles).
+const detallesAbiertos = ref({})
+const alternarDetalles = (id) => {
+  detallesAbiertos.value[id] = !detallesAbiertos.value[id]
+}
+
+const tieneFotos = (p) => ['en_progreso', 'completado', 'en_disputa', 'confirmado'].includes(p.estado)
 
 /* ---------- MIS PEDIDOS (CLIENTE) ---------- */
 const GRUPOS_COMPLETADOS = ['completado', 'confirmado']
@@ -180,29 +236,11 @@ const pedidosVisibles = computed(() => {
   return [...lista].sort((a, b) => Number(necesitaAtencion(b)) - Number(necesitaAtencion(a)))
 })
 
-// Barra de progreso de 5 tramos.
-const PASOS = { pendiente: 1, aceptado: 2, pagado: 2, en_progreso: 3, en_disputa: 4, completado: 4, confirmado: 5 }
-const pasoDe = (p) => PASOS[p.estado] ?? 0
-
-const claseTramo = (paso, indice) => {
-  if (paso === 5 || indice < paso - 1) return 'bg-principal'
-  if (indice === paso - 1) return 'bg-acento'
-  return 'bg-slate-200'
-}
-
 const usuarioPrestador = (p) => p.servicio?.perfilPrestador?.user ?? p.servicio?.perfil_prestador?.user ?? null
 const nombrePrestadorCompleto = (p) => nombreDe(usuarioPrestador(p), 'Prestador verificado')
 const nombrePrestador = (p) => {
   const n = nombreDe(usuarioPrestador(p), '')
   return n ? n.split(' ')[0] : 'El prestador'
-}
-
-const TONOS = {
-  atencion: 'bg-amber-50 text-amber-800 border-amber-200',
-  neutro: 'bg-niebla text-principal border-principal/10',
-  exito: 'bg-green-50 text-green-800 border-green-200',
-  peligro: 'bg-red-50 text-red-700 border-red-200',
-  disputa: 'bg-orange-50 text-orange-800 border-orange-200',
 }
 
 // Mensaje claro de lo que está pasando con el pedido.
@@ -233,13 +271,130 @@ const mensajeDe = (p) => {
   }
 }
 
-// Datos extra del pedido (botón de detalles).
-const detallesAbiertos = ref({})
-const alternarDetalles = (id) => {
-  detallesAbiertos.value[id] = !detallesAbiertos.value[id]
+/* ---------- PEDIDOS RECIBIDOS (PRESTADOR) ---------- */
+const pestana = ref('pedidos')
+
+const GRUPO_ATENDER = ['pendiente', 'aceptado', 'pagado', 'en_disputa']
+
+const grupoPrestador = (estado) => {
+  if (GRUPO_ATENDER.includes(estado)) return 'atender'
+  if (estado === 'en_progreso') return 'curso'
+  return 'terminados'
 }
 
-const tieneFotos = (p) => ['en_progreso', 'completado', 'en_disputa', 'confirmado'].includes(p.estado)
+const CONTADORES = [
+  { clave: 'atender', texto: 'Por atender', clase: 'bg-acento text-principal' },
+  { clave: 'curso', texto: 'En curso', clase: 'bg-[#1d4a8a] text-white' },
+  { clave: 'terminados', texto: 'Terminados', clase: 'bg-green-600 text-white' },
+]
+
+const conteosPrestador = computed(() => ({
+  atender: props.pedidos.filter((p) => grupoPrestador(p.estado) === 'atender').length,
+  curso: props.pedidos.filter((p) => grupoPrestador(p.estado) === 'curso').length,
+  terminados: props.pedidos.filter((p) => grupoPrestador(p.estado) === 'terminados').length,
+}))
+
+// Al pulsar un contador se filtra la lista; al pulsarlo otra vez vuelven todos.
+const filtroPrestador = ref(null)
+const alternarFiltroPrestador = (clave) => {
+  filtroPrestador.value = filtroPrestador.value === clave ? null : clave
+}
+
+// Lo que hay que atender va primero, luego lo que está en curso y al final lo terminado.
+const pedidosPrestadorVisibles = computed(() => {
+  const orden = { atender: 0, curso: 1, terminados: 2 }
+  const lista = props.pedidos.filter(
+    (p) => !filtroPrestador.value || grupoPrestador(p.estado) === filtroPrestador.value
+  )
+  return [...lista].sort((a, b) => orden[grupoPrestador(a.estado)] - orden[grupoPrestador(b.estado)])
+})
+
+const nombreCliente = (p) => nombreDe(p.cliente, 'Cliente')
+const nombreClienteCorto = (p) => nombreDe(p.cliente, '').split(' ')[0] || 'El cliente'
+
+// Mensaje claro de lo que está pasando, visto desde el prestador.
+const mensajePrestador = (p) => {
+  const quien = nombreClienteCorto(p)
+  if (p.disputa) {
+    return { texto: textoDisputa(p.disputa, false), tono: disputaAbierta(p.disputa) ? 'disputa' : 'neutro' }
+  }
+  switch (p.estado) {
+    case 'pendiente':
+      return { texto: `${quien} quiere tu servicio. ¿Lo aceptas?`, tono: 'atencion' }
+    case 'aceptado':
+      return { texto: 'Aceptaste este pedido. Cuando estés listo, inicia el trabajo.', tono: 'atencion' }
+    case 'pagado':
+      return { texto: 'Pago recibido. El dinero queda retenido hasta que termines el trabajo.', tono: 'neutro' }
+    case 'en_progreso':
+      return { texto: 'Trabajo en curso. Cuando termines, márcalo como finalizado.', tono: 'neutro' }
+    case 'completado':
+      return { texto: `Terminaste el trabajo. Esperando a que ${quien} lo confirme.`, tono: 'exito' }
+    case 'confirmado':
+      return { texto: 'Trabajo confirmado por el cliente. ¡Buen trabajo!', tono: 'exito' }
+    case 'rechazado':
+      return { texto: 'Rechazaste este pedido.', tono: 'peligro' }
+    case 'cancelado':
+      return { texto: `${quien} canceló este pedido.`, tono: 'peligro' }
+    default:
+      return { texto: etiquetaEstado(p.estado), tono: 'neutro' }
+  }
+}
+
+/* ---------- MIS SERVICIOS (PRESTADOR) ---------- */
+const vistaServicios = ref('cuadros')
+
+const ICONOS_CATEGORIA = {
+  plomeria: [
+    'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
+    'M12 18a3 3 0 0 1-3-3c0-1.5 3-4.5 3-4.5s3 3 3 4.5a3 3 0 0 1-3 3z',
+  ],
+  electricidad: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  cerrajeria: [
+    'M3 15.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',
+    'm10.7 12.3 8.8-8.8a1.5 1.5 0 0 1 2.1 0v0a1.5 1.5 0 0 1 0 2.1l-2.1 2.1 1.5 1.5-1.5 1.5-1.5-1.5-1.5 1.5-2.1-2.1',
+  ],
+  pintura: [
+    'M5 3h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z',
+    'M19 6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-9a2 2 0 0 0-2 2v3',
+    'M9 18a1 1 0 0 1 2 0v3a1 1 0 0 1-2 0v-3z',
+  ],
+  jardineria: [
+    'M12 22v-9',
+    'M12 13a6 6 0 0 0-6-6H3a6 6 0 0 1 6 6v0a6 6 0 0 0 3 0z',
+    'M12 13a6 6 0 0 1 6-6h3a6 6 0 0 0-6 6v0a6 6 0 0 1-3 0z',
+  ],
+  general: [
+    'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+  ],
+}
+
+const categoriaDe = (s) =>
+  s.categoria?.nombre || props.categorias.find((c) => c.id === s.categoria_id)?.nombre || 'General'
+
+// Color e ícono de cada servicio según su categoría (se elige por el nombre).
+const estiloCategoria = (nombre) => {
+  const clave = String(nombre || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+  if (clave.includes('electric')) {
+    return { banda: 'bg-gradient-to-br from-principal to-[#1d4a8a]', cuadro: 'bg-[#1d4a8a]', iconos: ICONOS_CATEGORIA.electricidad }
+  }
+  if (clave.includes('jardin')) {
+    return { banda: 'bg-gradient-to-br from-green-700 to-green-500', cuadro: 'bg-green-600', iconos: ICONOS_CATEGORIA.jardineria }
+  }
+  if (clave.includes('plomer')) {
+    return { banda: 'bg-gradient-to-br from-sky-700 to-sky-500', cuadro: 'bg-sky-600', iconos: ICONOS_CATEGORIA.plomeria }
+  }
+  if (clave.includes('cerraj')) {
+    return { banda: 'bg-gradient-to-br from-slate-700 to-slate-500', cuadro: 'bg-slate-600', iconos: ICONOS_CATEGORIA.cerrajeria }
+  }
+  if (clave.includes('pintur')) {
+    return { banda: 'bg-gradient-to-br from-orange-600 to-amber-500', cuadro: 'bg-orange-500', iconos: ICONOS_CATEGORIA.pintura }
+  }
+  return { banda: 'bg-gradient-to-br from-principal to-[#1d4a8a]', cuadro: 'bg-principal', iconos: ICONOS_CATEGORIA.general }
+}
 
 // --- RESEÑAS POR PEDIDO ---
 const calificacionForm = ref({})
@@ -318,12 +473,25 @@ const enviarDisputa = () => {
 
 // --- NUEVO SERVICIO (PRESTADOR) ---
 const mostrarFormServicio = ref(false)
+const formularioServicio = ref(null)
 const formServicio = useForm({
   titulo: '',
   categoria_id: '',
   precio: '',
   descripcion: '',
 })
+
+const abrirFormServicio = async () => {
+  mostrarFormServicio.value = true
+  await nextTick()
+  formularioServicio.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+const cancelarFormServicio = () => {
+  mostrarFormServicio.value = false
+  formServicio.reset()
+  formServicio.clearErrors()
+}
 
 const guardarServicio = () => {
   formServicio.post(route('servicios.store'), {
@@ -408,47 +576,29 @@ const marcarNotificacionesLeidas = () => {
       <!-- =====================================================
            VISTA PARA EL PRESTADOR
            ===================================================== -->
-      <div v-if="esPrestadorUser" class="space-y-8">
+      <div v-if="esPrestadorUser" class="space-y-6">
 
         <!-- Banner -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-principal via-principal to-[#1d4a8a] p-6 sm:p-10 shadow-xl shadow-principal/20">
-          <div class="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-acento/20 blur-2xl"></div>
-          <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-white/5"></div>
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-principal via-principal to-[#1d4a8a] px-6 py-6 sm:px-8 sm:py-7 shadow-xl shadow-principal/20">
+          <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-acento/20 blur-2xl"></div>
+          <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-white/5"></div>
 
-          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div class="space-y-3">
-              <span class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-white/10 text-niebla text-xs font-bold tracking-wider uppercase border border-white/15">
-                <span class="w-2 h-2 rounded-full bg-acento animate-pulse"></span>
-                Panel de prestador
-              </span>
+          <div class="relative z-10 space-y-3">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Hola, <span class="text-acento">{{ nombreUsuario }}</span>
+            </h1>
 
-              <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                Hola, <span class="text-acento">{{ nombreUsuario }}</span>
-              </h1>
-
-              <Link
-                v-if="perfil?.estado_verificacion"
-                :href="route('prestador.verificacion.show')"
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border hover:brightness-110 transition"
-                :class="estiloVerificacion.badge"
-                title="Ver o completar mi verificación de identidad"
-              >
-                <span class="w-1.5 h-1.5 rounded-full" :class="estiloVerificacion.punto"></span>
-                Perfil {{ perfil.estado_verificacion }}
-                <template v-if="perfil.estado_verificacion !== 'verificado'"> · completar →</template>
-              </Link>
-            </div>
-
-            <div class="flex gap-3">
-              <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center min-w-28">
-                <p class="text-3xl font-extrabold text-acento leading-none">{{ serviciosActivos }}</p>
-                <p class="text-xs text-niebla/80 mt-1.5 font-semibold">Servicios activos</p>
-              </div>
-              <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center min-w-28">
-                <p class="text-3xl font-extrabold text-acento leading-none">{{ pedidosPorAtender }}</p>
-                <p class="text-xs text-niebla/80 mt-1.5 font-semibold">Pedidos por atender</p>
-              </div>
-            </div>
+            <Link
+              v-if="perfil?.estado_verificacion"
+              :href="route('prestador.verificacion.show')"
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border hover:brightness-110 transition"
+              :class="estiloVerificacion.badge"
+              title="Ver o completar mi verificación de identidad"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" :class="estiloVerificacion.punto"></span>
+              Perfil {{ perfil.estado_verificacion }}
+              <template v-if="perfil.estado_verificacion !== 'verificado'"> · completar →</template>
+            </Link>
           </div>
         </section>
 
@@ -468,32 +618,325 @@ const marcarNotificacionesLeidas = () => {
           </div>
         </div>
 
-        <BuscadorUbicacion />
+        <!-- Pestañas -->
+        <div class="grid grid-cols-2 gap-3" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="pestana === 'pedidos'"
+            @click="pestana = 'pedidos'"
+            class="inline-flex items-center justify-center gap-2.5 py-3 rounded-xl border-2 text-sm font-bold transition-all duration-200 active:scale-95"
+            :class="pestana === 'pedidos'
+              ? 'bg-principal text-white border-principal shadow-md'
+              : 'bg-white text-principal border-slate-200 hover:border-principal/40 hover:bg-niebla/60'"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pedidos" />
+            </svg>
+            Pedidos
+            <span
+              v-if="conteosPrestador.atender > 0"
+              class="min-w-5 h-5 px-1.5 rounded-full bg-acento text-principal text-[11px] font-extrabold flex items-center justify-center"
+            >
+              {{ conteosPrestador.atender }}
+            </span>
+          </button>
 
-        <!-- Mis servicios -->
-        <section class="bg-white rounded-3xl p-6 border-2 border-slate-200/90 shadow-md space-y-5">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <h2 class="font-extrabold text-lg text-principal tracking-tight">Mis servicios</h2>
-              <p class="text-xs text-gris-medio mt-0.5">Lo que los clientes ven de ti en el catálogo</p>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="pestana === 'servicios'"
+            @click="pestana = 'servicios'"
+            class="inline-flex items-center justify-center gap-2.5 py-3 rounded-xl border-2 text-sm font-bold transition-all duration-200 active:scale-95"
+            :class="pestana === 'servicios'
+              ? 'bg-principal text-white border-principal shadow-md'
+              : 'bg-white text-principal border-slate-200 hover:border-principal/40 hover:bg-niebla/60'"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.servicios" />
+            </svg>
+            Mis servicios
+          </button>
+        </div>
+
+        <!-- ============ PESTAÑA: PEDIDOS ============ -->
+        <section v-if="pestana === 'pedidos'" class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-principal tracking-tight">Pedidos recibidos</h2>
+            <p class="text-sm text-gris-medio mt-0.5">Solicitudes de tus clientes</p>
+          </div>
+
+          <!-- Sin pedidos -->
+          <div
+            v-if="!pedidos.length"
+            class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md py-14 px-6 flex flex-col items-center text-center"
+          >
+            <div class="w-14 h-14 rounded-2xl bg-niebla text-principal flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pedidos" />
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-principal">Aún no tienes pedidos</p>
+            <p class="text-xs text-gris-medio mt-1">Cuando un cliente solicite tu servicio, lo verás aquí.</p>
+          </div>
+
+          <template v-else>
+            <!-- Contadores grandes: también filtran la lista -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                v-for="c in CONTADORES"
+                :key="c.clave"
+                type="button"
+                :aria-pressed="filtroPrestador === c.clave"
+                @click="alternarFiltroPrestador(c.clave)"
+                class="flex items-center gap-4 text-left px-5 py-4 rounded-2xl border-[3px] transition-all duration-200 active:scale-95"
+                :class="[
+                  c.clase,
+                  filtroPrestador === c.clave
+                    ? 'border-principal ring-4 ring-principal/15 shadow-lg'
+                    : 'border-transparent shadow-md hover:-translate-y-0.5',
+                ]"
+              >
+                <span class="text-3xl font-extrabold leading-none">{{ conteosPrestador[c.clave] }}</span>
+                <span class="text-sm font-bold">{{ c.texto }}</span>
+              </button>
             </div>
 
-            <div class="flex items-center gap-3">
-              <span class="min-w-8 h-8 px-3 rounded-full bg-niebla text-principal text-sm font-extrabold flex items-center justify-center border border-principal/15">
-                {{ servicios.length }}
-              </span>
-              <button
-                v-if="estaVerificado"
-                @click="mostrarFormServicio = !mostrarFormServicio"
-                class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-xl shadow-md transition-all duration-200 active:scale-95"
-                :class="mostrarFormServicio
-                  ? 'bg-white text-grafito border-2 border-slate-200 hover:bg-slate-50'
-                  : 'bg-acento text-principal hover:bg-yellow-400 hover:-translate-y-0.5 hover:shadow-lg'"
+            <!-- Sin pedidos en este filtro -->
+            <div
+              v-if="!pedidosPrestadorVisibles.length"
+              class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md py-10 px-6 text-center"
+            >
+              <p class="text-sm font-bold text-principal">No hay pedidos en esta categoría</p>
+              <p class="text-xs text-gris-medio mt-1">Pulsa de nuevo el contador para ver todos.</p>
+            </div>
+
+            <!-- Tarjetas de pedidos -->
+            <div v-else class="space-y-5">
+              <article
+                v-for="p in pedidosPrestadorVisibles"
+                :key="p.id"
+                class="bg-white rounded-2xl border-2 border-l-[6px] shadow-md p-5 sm:p-6 space-y-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
+                :class="[grupoPrestador(p.estado) === 'atender' ? 'border-acento' : 'border-slate-200/90', bordeIzquierdo(p.estado)]"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" :d="mostrarFormServicio ? iconos.cerrar : iconos.mas" />
+                <!-- Encabezado -->
+                <div class="flex items-center gap-4">
+                  <div
+                    class="w-12 h-12 shrink-0 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center shadow-sm ring-4 ring-niebla"
+                    :class="GRUPOS_CANCELADOS.includes(p.estado) ? 'bg-slate-300' : 'bg-gradient-to-br from-principal to-[#1d4a8a]'"
+                  >
+                    {{ iniciales(nombreCliente(p)) }}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-base sm:text-lg font-extrabold text-principal tracking-tight truncate">
+                      {{ p.servicio?.titulo || ('Servicio #' + p.servicio_id) }}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gris-medio mt-0.5">
+                      Cliente: {{ nombreCliente(p) }}<template v-if="p.created_at"> · {{ fecha(p.created_at) }}</template>
+                    </p>
+                  </div>
+                  <span
+                    class="ml-auto shrink-0 hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                    :class="estiloEstado(p.estado).badge"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full" :class="estiloEstado(p.estado).punto"></span>
+                    {{ etiquetaEstado(p.estado) }}
+                  </span>
+                </div>
+
+                <!-- Dirección y precio -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    v-if="p.direccion_servicio"
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-principal bg-niebla/70 border border-principal/10 px-3 py-1 rounded-full"
+                  >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pin" />
+                    </svg>
+                    {{ p.direccion_servicio }}
+                  </span>
+                  <span class="inline-flex items-center text-sm font-extrabold text-principal bg-acento/20 border border-acento/50 px-3 py-1 rounded-full">
+                    ${{ precioDe(p.servicio) }}
+                  </span>
+                </div>
+
+                <!-- Progreso -->
+                <div v-if="pasoDe(p) > 0" class="space-y-1.5">
+                  <div class="flex gap-1.5">
+                    <span
+                      v-for="i in 5"
+                      :key="i"
+                      class="flex-1 h-2 rounded-full"
+                      :class="claseTramo(pasoDe(p), i - 1)"
+                    ></span>
+                  </div>
+                  <p class="text-[11px] font-semibold text-gris-medio">
+                    Paso {{ pasoDe(p) }} de 5<template v-if="nombrePaso(p)"> · {{ nombrePaso(p) }}</template>
+                  </p>
+                </div>
+
+                <!-- Qué está pasando -->
+                <template v-for="m in [mensajePrestador(p)]" :key="p.id + '-msg'">
+                  <div class="flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold" :class="TONOS[m.tono]">
+                    <span class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center" :class="CHIP_TONO[m.tono]">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="ICONO_TONO[m.tono]" />
+                      </svg>
+                    </span>
+                    <span>{{ m.texto }}</span>
+                  </div>
+                </template>
+                <p v-if="p.disputa && disputaAbierta(p.disputa)" class="px-1 -mt-2 text-xs italic text-gris-medio">
+                  Motivo del cliente: “{{ p.disputa.motivo }}”
+                </p>
+                <p v-else-if="p.disputa?.resolucion_notas" class="px-1 -mt-2 text-xs italic text-gris-medio">
+                  Mediador: “{{ p.disputa.resolucion_notas }}”
+                </p>
+
+                <!-- Acciones: lo que te toca + Detalles + Fotos a la izquierda; Mensajes a la derecha -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    v-if="p.estado === 'pendiente'"
+                    type="button"
+                    @click="cambiarEstadoPedido(p.id, 'aceptado')"
+                    class="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    Aceptar
+                  </button>
+                  <button
+                    v-if="p.estado === 'pendiente'"
+                    type="button"
+                    @click="cambiarEstadoPedido(p.id, 'rechazado')"
+                    class="px-6 py-2.5 bg-white hover:bg-red-50 text-red-600 text-sm font-bold rounded-xl border-2 border-red-200 hover:border-red-300 transition active:scale-95"
+                  >
+                    Rechazar
+                  </button>
+                  <button
+                    v-if="p.estado === 'aceptado'"
+                    type="button"
+                    @click="cambiarEstadoPedido(p.id, 'en_progreso')"
+                    class="px-6 py-2.5 bg-principal hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    Iniciar trabajo
+                  </button>
+                  <button
+                    v-if="p.estado === 'en_progreso'"
+                    type="button"
+                    @click="cambiarEstadoPedido(p.id, 'completado')"
+                    class="px-6 py-2.5 bg-acento hover:bg-yellow-400 text-principal text-sm font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    Finalizar trabajo
+                  </button>
+
+                  <!-- Detalles -->
+                  <button
+                    type="button"
+                    @click="alternarDetalles(p.id)"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-[13px] font-bold transition-all duration-200 active:scale-95"
+                    :class="detallesAbiertos[p.id]
+                      ? 'bg-principal text-white border-principal shadow-md'
+                      : 'bg-sky-50 text-principal border-sky-200 hover:bg-sky-100 hover:border-sky-300 hover:-translate-y-0.5'"
+                    :aria-expanded="!!detallesAbiertos[p.id]"
+                    aria-label="Detalles del pedido"
+                  >
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.info" />
+                    </svg>
+                    Detalles
+                  </button>
+
+                  <!-- Fotos del trabajo -->
+                  <div v-if="tieneFotos(p)" class="acc-fotos">
+                    <EvidenciaPedido :pedido-id="p.id" etiqueta="Fotos" />
+                  </div>
+
+                  <!-- Mensajes: lo más visible, a la derecha -->
+                  <div class="ml-auto acc-chat">
+                    <ChatPedido
+                      :pedido-id="p.id"
+                      :contraparte="p.cliente?.nombre"
+                      :abrir-inicial="chatInicial === p.id"
+                    />
+                  </div>
+                </div>
+
+                <!-- Detalles del pedido -->
+                <dl v-if="detallesAbiertos[p.id]" class="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                  <div>
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Servicio</dt>
+                    <dd class="font-semibold text-principal">{{ p.servicio?.titulo || ('Servicio #' + p.servicio_id) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Precio</dt>
+                    <dd class="font-semibold text-principal">${{ precioDe(p.servicio) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Cliente</dt>
+                    <dd class="font-semibold text-principal">{{ nombreCliente(p) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Dirección del servicio</dt>
+                    <dd class="font-semibold text-principal">{{ p.direccion_servicio || '—' }}</dd>
+                  </div>
+                  <div v-if="p.fecha_deseada">
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Fecha preferida</dt>
+                    <dd class="font-semibold text-principal">{{ fecha(p.fecha_deseada) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Estado</dt>
+                    <dd>
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                        :class="estiloEstado(p.estado).badge"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full" :class="estiloEstado(p.estado).punto"></span>
+                        {{ etiquetaEstado(p.estado) }}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
+          </template>
+        </section>
+
+        <!-- ============ PESTAÑA: MIS SERVICIOS ============ -->
+        <section v-else class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-principal tracking-tight">Mis servicios</h2>
+              <p class="text-sm text-gris-medio mt-0.5">
+                {{ serviciosActivos }} de {{ servicios.length }} visibles en el catálogo
+              </p>
+            </div>
+
+            <!-- Vista: cuadros o lista -->
+            <div class="inline-flex bg-white border-2 border-slate-200 rounded-xl p-1 gap-1" role="group" aria-label="Tipo de vista">
+              <button
+                type="button"
+                @click="vistaServicios = 'cuadros'"
+                class="w-10 h-9 inline-flex items-center justify-center rounded-lg transition active:scale-95"
+                :class="vistaServicios === 'cuadros' ? 'bg-principal text-white' : 'text-principal hover:bg-niebla'"
+                title="Ver en cuadros"
+                aria-label="Ver en cuadros"
+                :aria-pressed="vistaServicios === 'cuadros'"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.cuadros" />
                 </svg>
-                {{ mostrarFormServicio ? 'Cancelar' : 'Publicar servicio' }}
+              </button>
+              <button
+                type="button"
+                @click="vistaServicios = 'lista'"
+                class="w-10 h-9 inline-flex items-center justify-center rounded-lg transition active:scale-95"
+                :class="vistaServicios === 'lista' ? 'bg-principal text-white' : 'text-principal hover:bg-niebla'"
+                title="Ver en lista"
+                aria-label="Ver en lista"
+                :aria-pressed="vistaServicios === 'lista'"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.lista" />
+                </svg>
               </button>
             </div>
           </div>
@@ -501,9 +944,12 @@ const marcarNotificacionesLeidas = () => {
           <!-- Formulario de nuevo servicio -->
           <form
             v-if="mostrarFormServicio"
+            ref="formularioServicio"
             @submit.prevent="guardarServicio"
-            class="p-5 bg-niebla/40 rounded-2xl border border-slate-200 space-y-4"
+            class="p-6 bg-white rounded-2xl border-2 border-acento shadow-md space-y-4"
           >
+            <h3 class="text-lg font-extrabold text-principal tracking-tight">Nuevo servicio</h3>
+
             <div>
               <label :class="claseLabel">Nombre del servicio</label>
               <input
@@ -553,7 +999,14 @@ const marcarNotificacionesLeidas = () => {
               <span v-if="formServicio.errors.descripcion" class="block mt-1 text-xs font-semibold text-red-600">{{ formServicio.errors.descripcion }}</span>
             </div>
 
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-3">
+              <button
+                type="button"
+                @click="cancelarFormServicio"
+                class="px-5 py-2.5 bg-white hover:bg-slate-50 text-grafito text-sm font-bold rounded-xl border-2 border-slate-200 transition active:scale-95"
+              >
+                Cancelar
+              </button>
               <button
                 type="submit"
                 :disabled="formServicio.processing"
@@ -565,152 +1018,147 @@ const marcarNotificacionesLeidas = () => {
             </div>
           </form>
 
-          <!-- Vacío -->
-          <div v-if="!servicios.length" class="py-10 flex flex-col items-center text-center">
+          <!-- Sin servicios (y sin poder publicar todavía) -->
+          <div
+            v-if="!servicios.length && !estaVerificado"
+            class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md py-14 px-6 flex flex-col items-center text-center"
+          >
             <div class="w-14 h-14 rounded-2xl bg-niebla text-principal flex items-center justify-center mb-3">
               <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.servicios" />
               </svg>
             </div>
             <p class="text-sm font-bold text-principal">Aún no has publicado servicios</p>
-            <p class="text-xs text-gris-medio mt-0.5">Cuando publiques el primero, aparecerá aquí.</p>
+            <p class="text-xs text-gris-medio mt-1">Podrás publicar cuando un administrador apruebe tu perfil.</p>
           </div>
 
-          <!-- Lista -->
-          <ul v-else class="space-y-3">
-            <li
+          <!-- Vista en cuadros -->
+          <div v-else-if="vistaServicios === 'cuadros'" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <article
               v-for="s in servicios"
               :key="s.id"
-              class="p-4 bg-niebla/40 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-principal/30 hover:bg-niebla/60 transition-colors duration-200"
+              class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-md overflow-hidden flex flex-col"
             >
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <p class="font-bold text-sm text-principal">{{ s.titulo }}</p>
-                  <span class="text-xs font-extrabold text-principal bg-acento/20 border border-acento/50 px-2.5 py-0.5 rounded-full">
+              <div class="h-20 px-5 flex items-center justify-between text-white" :class="estiloCategoria(categoriaDe(s)).banda">
+                <span class="text-xs font-bold uppercase tracking-wider">{{ categoriaDe(s) }}</span>
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    v-for="(d, i) in estiloCategoria(categoriaDe(s)).iconos"
+                    :key="i"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    :d="d"
+                  />
+                </svg>
+              </div>
+
+              <div class="p-5 flex flex-col flex-1">
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="text-base font-extrabold text-principal tracking-tight">{{ s.titulo }}</h3>
+                  <span class="shrink-0 text-sm font-extrabold text-principal bg-acento px-3.5 py-1 rounded-full">
                     ${{ precioDe(s) }}
                   </span>
                 </div>
-                <p class="text-xs text-gris-medio mt-1 line-clamp-2">{{ s.descripcion }}</p>
+
+                <p class="text-sm text-gris-medio leading-relaxed mt-2 mb-4 line-clamp-3">{{ s.descripcion }}</p>
+
+                <div class="mt-auto pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                  <span class="text-sm font-bold" :class="s.activo ? 'text-green-700' : 'text-gris-medio'">
+                    {{ s.activo ? 'Visible en el catálogo' : 'Oculto' }}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="!!s.activo"
+                    :aria-label="s.activo ? 'Ocultar del catálogo' : 'Mostrar en el catálogo'"
+                    @click="toggleServicio(s.id)"
+                    class="relative shrink-0 w-14 h-8 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-principal/30"
+                    :class="s.activo ? 'bg-green-600' : 'bg-slate-300'"
+                  >
+                    <span
+                      class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform duration-200"
+                      :class="s.activo ? 'translate-x-6' : 'translate-x-0'"
+                    ></span>
+                  </button>
+                </div>
               </div>
+            </article>
 
-              <button
-                @click="toggleServicio(s.id)"
-                class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider rounded-full border transition active:scale-95"
-                :class="s.activo
-                  ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
-                  : 'bg-slate-100 text-grafito border-slate-300 hover:bg-slate-200'"
-              >
-                <span class="w-1.5 h-1.5 rounded-full" :class="s.activo ? 'bg-green-500' : 'bg-slate-400'"></span>
-                {{ s.activo ? 'Público (activo)' : 'Oculto (inactivo)' }}
-              </button>
-            </li>
-          </ul>
-        </section>
-
-        <!-- Pedidos recibidos -->
-        <section class="bg-white rounded-3xl p-6 border-2 border-slate-200/90 shadow-md space-y-5">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <h2 class="font-extrabold text-lg text-principal tracking-tight">Pedidos recibidos</h2>
-              <p class="text-xs text-gris-medio mt-0.5">Solicitudes de tus clientes</p>
-            </div>
-            <span class="min-w-8 h-8 px-3 rounded-full bg-niebla text-principal text-sm font-extrabold flex items-center justify-center border border-principal/15">
-              {{ pedidos.length }}
-            </span>
-          </div>
-
-          <!-- Vacío -->
-          <div v-if="!pedidos.length" class="py-10 flex flex-col items-center text-center">
-            <div class="w-14 h-14 rounded-2xl bg-niebla text-principal flex items-center justify-center mb-3">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pedidos" />
+            <!-- Publicar servicio -->
+            <button
+              v-if="estaVerificado"
+              type="button"
+              @click="abrirFormServicio"
+              class="min-h-[13rem] rounded-2xl border-2 border-dashed border-acento hover:bg-acento/10 flex flex-col items-center justify-center gap-1.5 transition active:scale-95"
+            >
+              <svg class="w-8 h-8 text-yellow-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.mas" />
               </svg>
-            </div>
-            <p class="text-sm font-bold text-principal">Aún no tienes pedidos</p>
-            <p class="text-xs text-gris-medio mt-0.5">Cuando un cliente solicite tu servicio, lo verás aquí.</p>
+              <span class="text-base font-extrabold text-principal">Publicar servicio</span>
+              <span class="text-xs text-gris-medio">Aparecerá en el catálogo</span>
+            </button>
           </div>
 
-          <!-- Lista -->
+          <!-- Vista en lista -->
           <div v-else class="space-y-3">
             <div
-              v-for="p in pedidos"
-              :key="p.id"
-              class="p-4 bg-niebla/40 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-principal/30 hover:bg-niebla/60 transition-colors duration-200"
+              v-for="s in servicios"
+              :key="s.id"
+              class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm px-4 py-3 flex items-center gap-4"
             >
-              <div class="flex items-start gap-3 min-w-0">
-                <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-principal to-[#1d4a8a] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
-                  {{ iniciales(nombreDe(p.cliente, 'Cliente')) }}
-                </div>
-
-                <div class="min-w-0 space-y-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-bold text-sm text-principal">Pedido #{{ p.id }}</span>
-                    <span
-                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
-                      :class="estiloEstado(p.estado).badge"
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full" :class="estiloEstado(p.estado).punto"></span>
-                      {{ etiquetaEstado(p.estado) }}
-                    </span>
-                  </div>
-                  <p class="text-xs text-grafito"><strong class="text-principal">Cliente:</strong> {{ nombreDe(p.cliente, 'Cliente') }}</p>
-                  <p class="text-xs text-grafito"><strong class="text-principal">Servicio:</strong> {{ p.servicio?.titulo || ('Servicio #' + p.servicio_id) }}</p>
-                  <p v-if="p.direccion_servicio" class="text-xs text-gris-medio flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pin" />
-                    </svg>
-                    {{ p.direccion_servicio }}
-                  </p>
-
-                  <!-- Disputa (RF-38) -->
-                  <div
-                    v-if="p.disputa"
-                    class="mt-2 px-3 py-2 rounded-xl border text-xs"
-                    :class="disputaAbierta(p.disputa) ? 'bg-orange-50 border-orange-200 text-orange-900' : 'bg-white border-slate-200 text-grafito'"
-                  >
-                    <p class="font-bold">{{ textoDisputa(p.disputa, false) }}</p>
-                    <p v-if="disputaAbierta(p.disputa)" class="mt-1 italic">Motivo del cliente: “{{ p.disputa.motivo }}”</p>
-                    <p v-else-if="p.disputa.resolucion_notas" class="mt-1 italic">Mediador: “{{ p.disputa.resolucion_notas }}”</p>
-                  </div>
-                </div>
+              <div class="w-12 h-12 shrink-0 rounded-xl text-white flex items-center justify-center" :class="estiloCategoria(categoriaDe(s)).cuadro">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    v-for="(d, i) in estiloCategoria(categoriaDe(s)).iconos"
+                    :key="i"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    :d="d"
+                  />
+                </svg>
               </div>
 
-              <div class="flex flex-wrap gap-2 shrink-0">
-                <ChatPedido :pedido-id="p.id" :contraparte="p.cliente?.nombre" :abrir-inicial="chatInicial === p.id" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-extrabold text-principal tracking-tight">{{ s.titulo }}</h3>
+                  <span class="text-xs font-extrabold text-principal bg-acento px-2.5 py-0.5 rounded-full">${{ precioDe(s) }}</span>
+                </div>
+                <p class="text-xs text-gris-medio mt-0.5 truncate">{{ categoriaDe(s) }} · {{ s.descripcion }}</p>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="hidden sm:inline text-sm font-bold" :class="s.activo ? 'text-green-700' : 'text-gris-medio'">
+                  {{ s.activo ? 'Visible en el catálogo' : 'Oculto' }}
+                </span>
                 <button
-                  v-if="p.estado === 'pendiente'"
-                  @click="cambiarEstadoPedido(p.id, 'aceptado')"
-                  class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
+                  type="button"
+                  role="switch"
+                  :aria-checked="!!s.activo"
+                  :aria-label="s.activo ? 'Ocultar del catálogo' : 'Mostrar en el catálogo'"
+                  @click="toggleServicio(s.id)"
+                  class="relative shrink-0 w-14 h-8 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-principal/30"
+                  :class="s.activo ? 'bg-green-600' : 'bg-slate-300'"
                 >
-                  Aceptar
+                  <span
+                    class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform duration-200"
+                    :class="s.activo ? 'translate-x-6' : 'translate-x-0'"
+                  ></span>
                 </button>
-                <button
-                  v-if="p.estado === 'pendiente'"
-                  @click="cambiarEstadoPedido(p.id, 'rechazado')"
-                  class="px-4 py-2 bg-white hover:bg-red-50 text-red-600 text-xs font-bold rounded-xl border-2 border-red-200 hover:border-red-300 transition active:scale-95"
-                >
-                  Rechazar
-                </button>
-                <button
-                  v-if="p.estado === 'aceptado'"
-                  @click="cambiarEstadoPedido(p.id, 'en_progreso')"
-                  class="px-4 py-2 bg-principal hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
-                >
-                  Iniciar trabajo
-                </button>
-                <button
-                  v-if="p.estado === 'en_progreso'"
-                  @click="cambiarEstadoPedido(p.id, 'completado')"
-                  class="px-4 py-2 bg-acento hover:bg-yellow-400 text-principal text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
-                >
-                  Finalizar trabajo
-                </button>
-                <EvidenciaPedido
-                  v-if="['en_progreso', 'completado', 'en_disputa', 'confirmado'].includes(p.estado)"
-                  :pedido-id="p.id"
-                />
               </div>
             </div>
+
+            <!-- Publicar servicio -->
+            <button
+              v-if="estaVerificado"
+              type="button"
+              @click="abrirFormServicio"
+              class="w-full py-4 rounded-2xl border-2 border-dashed border-acento hover:bg-acento/10 flex items-center justify-center gap-2 transition active:scale-95"
+            >
+              <svg class="w-5 h-5 text-yellow-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.mas" />
+              </svg>
+              <span class="text-sm font-extrabold text-principal">Publicar servicio</span>
+            </button>
           </div>
         </section>
       </div>
@@ -818,13 +1266,13 @@ const marcarNotificacionesLeidas = () => {
               <article
                 v-for="p in pedidosVisibles"
                 :key="p.id"
-                class="bg-white rounded-2xl border-2 shadow-md p-5 space-y-4 transition-all duration-300 hover:shadow-xl"
-                :class="necesitaAtencion(p) ? 'border-acento' : 'border-slate-200/90'"
+                class="bg-white rounded-2xl border-2 border-l-[6px] shadow-md p-5 space-y-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
+                :class="[necesitaAtencion(p) ? 'border-acento' : 'border-slate-200/90', bordeIzquierdo(p.estado)]"
               >
                 <!-- Encabezado -->
                 <div class="flex items-center gap-3">
                   <div
-                    class="w-11 h-11 shrink-0 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shadow-sm"
+                    class="w-11 h-11 shrink-0 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shadow-sm ring-4 ring-niebla"
                     :class="GRUPOS_CANCELADOS.includes(p.estado) ? 'bg-slate-300' : 'bg-gradient-to-br from-principal to-[#1d4a8a]'"
                   >
                     {{ iniciales(nombrePrestadorCompleto(p)) }}
@@ -844,6 +1292,13 @@ const marcarNotificacionesLeidas = () => {
                       </span>
                     </p>
                   </div>
+                  <span
+                    class="ml-auto shrink-0 hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                    :class="estiloEstado(p.estado).badge"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full" :class="estiloEstado(p.estado).punto"></span>
+                    {{ etiquetaEstado(p.estado) }}
+                  </span>
                 </div>
 
                 <!-- Progreso -->
@@ -852,23 +1307,32 @@ const marcarNotificacionesLeidas = () => {
                     <span
                       v-for="i in 5"
                       :key="i"
-                      class="flex-1 h-1.5 rounded-full"
+                      class="flex-1 h-2 rounded-full"
                       :class="claseTramo(pasoDe(p), i - 1)"
                     ></span>
                   </div>
-                  <p class="text-[11px] font-semibold text-gris-medio">Paso {{ pasoDe(p) }} de 5</p>
+                  <p class="text-[11px] font-semibold text-gris-medio">
+                    Paso {{ pasoDe(p) }} de 5<template v-if="nombrePaso(p)"> · {{ nombrePaso(p) }}</template>
+                  </p>
                 </div>
 
                 <!-- Qué está pasando -->
-                <p class="px-3.5 py-2.5 rounded-xl border text-sm font-semibold" :class="TONOS[mensajeDe(p).tono]">
-                  {{ mensajeDe(p).texto }}
-                </p>
+                <template v-for="m in [mensajeDe(p)]" :key="p.id + '-msg'">
+                  <div class="flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold" :class="TONOS[m.tono]">
+                    <span class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center" :class="CHIP_TONO[m.tono]">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="ICONO_TONO[m.tono]" />
+                      </svg>
+                    </span>
+                    <span>{{ m.texto }}</span>
+                  </div>
+                </template>
                 <p v-if="p.disputa?.resolucion_notas" class="px-1 -mt-2 text-xs italic text-gris-medio">
                   Mediador: “{{ p.disputa.resolucion_notas }}”
                 </p>
 
                 <!-- Acciones: lo que te toca + Detalles + Fotos a la izquierda; Mensajes a la derecha -->
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     v-if="p.estado === 'aceptado'"
                     type="button"
@@ -919,24 +1383,26 @@ const marcarNotificacionesLeidas = () => {
                   <button
                     type="button"
                     @click="alternarDetalles(p.id)"
-                    class="w-10 h-10 inline-flex items-center justify-center rounded-xl border-2 transition active:scale-95"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-[13px] font-bold transition-all duration-200 active:scale-95"
                     :class="detallesAbiertos[p.id]
-                      ? 'bg-principal text-white border-principal'
-                      : 'bg-white text-principal border-slate-200 hover:bg-niebla hover:border-principal/40'"
-                    title="Detalles del pedido"
-                    aria-label="Detalles del pedido"
+                      ? 'bg-principal text-white border-principal shadow-md'
+                      : 'bg-sky-50 text-principal border-sky-200 hover:bg-sky-100 hover:border-sky-300 hover:-translate-y-0.5'"
                     :aria-expanded="!!detallesAbiertos[p.id]"
+                    aria-label="Detalles del pedido"
                   >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.info" />
                     </svg>
+                    Detalles
                   </button>
 
-                  <!-- Fotos del trabajo (solo ícono) -->
-                  <EvidenciaPedido v-if="tieneFotos(p)" :pedido-id="p.id" solo-icono />
+                  <!-- Fotos del trabajo -->
+                  <div v-if="tieneFotos(p)" class="acc-fotos">
+                    <EvidenciaPedido :pedido-id="p.id" etiqueta="Fotos" />
+                  </div>
 
                   <!-- Mensajes: lo más visible, a la derecha -->
-                  <div class="ml-auto">
+                  <div class="ml-auto acc-chat">
                     <ChatPedido
                       :pedido-id="p.id"
                       :contraparte="p.servicio?.perfilPrestador?.user?.nombre"
@@ -1082,7 +1548,7 @@ const marcarNotificacionesLeidas = () => {
 
             <p class="text-xs text-grafito leading-relaxed">
               Tu pago seguirá retenido y un mediador revisará las fotos de ambas partes.
-              Si tienes fotos del problema, súbelas desde el ícono de fotos del pedido antes o después de enviar.
+              Si tienes fotos del problema, súbelas desde el botón Fotos del pedido antes o después de enviar.
             </p>
 
             <form @submit.prevent="enviarDisputa" class="space-y-4">
@@ -1130,3 +1596,67 @@ const marcarNotificacionesLeidas = () => {
     </div>
   </AuthenticatedLayout>
 </template>
+
+<style>
+/*
+ * Botones de Fotos y Mensajes de cada pedido.
+ * Los componentes (EvidenciaPedido y ChatPedido) traen su propio botón con estilo básico;
+ * aquí se les da más color y presencia sin tocar su código.
+ */
+.acc-fotos > button,
+.acc-chat > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-width: 2px;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.acc-fotos > button svg,
+.acc-chat > button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Fotos: dorado suave */
+.acc-fotos > button {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.acc-fotos > button:hover {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px -4px rgba(180, 120, 0, 0.35);
+}
+
+/* Mensajes: azul marino sólido con el ícono dorado */
+.acc-chat > button {
+  background-color: #14305d;
+  border-color: #14305d;
+  color: #ffffff;
+  box-shadow: 0 4px 10px -2px rgba(20, 48, 93, 0.35);
+}
+
+.acc-chat > button svg {
+  color: #edb10c;
+}
+
+.acc-chat > button:hover {
+  background-color: #1d4a8a;
+  border-color: #1d4a8a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 14px -4px rgba(20, 48, 93, 0.45);
+}
+
+.acc-fotos > button:active,
+.acc-chat > button:active {
+  transform: scale(0.95);
+}
+</style>
