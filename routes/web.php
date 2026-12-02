@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\ModeracionController;
 use App\Http\Controllers\Admin\UsuarioAdminController;
 use App\Http\Controllers\Admin\VerificacionPrestadorController;
 use App\Http\Controllers\Api\UbicacionController;
@@ -67,6 +68,11 @@ Route::get('/dashboard', function (Request $request) {
     // El mediador no contrata ni presta servicios: su trabajo está en la cola de disputas.
     if ($user && $user->hasRole('mediador') && ! $user->hasAnyRole(['cliente', 'prestador'])) {
         return redirect()->route('mediacion.disputas.index');
+    }
+
+    // Los avisos push antiguos abrían /dashboard?chat=ID: los pedidos y su chat ahora viven en /pedidos.
+    if ($request->filled('chat')) {
+        return redirect()->route('pedidos.index', ['chat' => $request->query('chat')]);
     }
 
     // Para clientes y prestadores, carga el Dashboard regular
@@ -142,6 +148,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/no-leidos', [MensajeController::class, 'noLeidos'])
         ->middleware('throttle:30,1')
         ->name('chat.noLeidos');
+
+    // Pestaña "Pedidos": los que recibió el prestador o los que solicitó el cliente
+    Route::get('/pedidos', [PedidoController::class, 'index'])
+        ->middleware('verified')
+        ->name('pedidos.index');
 
     // Gestión de Pedidos y Estado
     Route::post('/pedidos', [PedidoController::class, 'store'])->name('pedidos.store');
@@ -247,6 +258,27 @@ Route::middleware(['auth', 'role:admin|superadmin|Admin|SuperAdmin'])
         Route::patch('/documentos/{documento}', [DocumentoVerificacionController::class, 'revisar'])
             ->whereNumber('documento')
             ->name('documentos.revisar');
+
+        // Moderación: pedidos retenidos por el filtro e intentos bloqueados
+        Route::get('/moderacion', [ModeracionController::class, 'index'])->name('moderacion.index');
+        Route::post('/moderacion/pedidos/{pedido}/aprobar', [ModeracionController::class, 'aprobar'])
+            ->whereNumber('pedido')
+            ->middleware('throttle:60,1')
+            ->name('moderacion.aprobar');
+        Route::post('/moderacion/pedidos/{pedido}/rechazar', [ModeracionController::class, 'rechazar'])
+            ->whereNumber('pedido')
+            ->middleware('throttle:60,1')
+            ->name('moderacion.rechazar');
+
+        // Baneo de cuentas (reversible)
+        Route::post('/usuarios/{usuario}/baneo', [UsuarioAdminController::class, 'banear'])
+            ->whereNumber('usuario')
+            ->middleware('throttle:30,1')
+            ->name('usuarios.banear');
+        Route::delete('/usuarios/{usuario}/baneo', [UsuarioAdminController::class, 'reactivar'])
+            ->whereNumber('usuario')
+            ->middleware('throttle:30,1')
+            ->name('usuarios.reactivar');
 
         // CRUDs de Gestión
         Route::resource('categorias', CategoriaController::class)->except(['show', 'create', 'edit']);

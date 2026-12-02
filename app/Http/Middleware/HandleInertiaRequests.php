@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Pedidos\ResumenPedidos;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -53,6 +54,10 @@ class HandleInertiaRequests extends Middleware
                     'esMediador'  => $user->hasAnyRole(['mediador', 'superadmin']),
                 ] : null,
             ],
+
+            // Aviso numérico de la pestaña "Pedidos": cuántos esperan una acción de esta persona.
+            // Es un closure: solo se calcula cuando se responde con una página de Inertia.
+            'pedidosPorAtender' => fn () => $user ? ResumenPedidos::porAtender($user) : 0,
 
             'marketplace' => [
                 'horasConfirmacion'   => (int) config('marketplace.horas_confirmacion_automatica'),

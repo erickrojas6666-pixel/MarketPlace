@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RechazarCuentasBaneadas;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,11 @@ class AuthApiController extends Controller
         }
 
         RateLimiter::clear($llave);
+
+        // Contraseña correcta pero cuenta suspendida: no se emite token.
+        if ($usuario->estaBaneado()) {
+            return response()->json(['message' => RechazarCuentasBaneadas::MENSAJE], 403);
+        }
 
         // Se conservan como máximo N sesiones de API por usuario (las más recientes).
         $sobrantes = $usuario->tokens()

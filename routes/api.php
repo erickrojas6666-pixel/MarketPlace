@@ -26,7 +26,7 @@ Route::prefix('auth')->name('api.auth.')->group(function () {
         ->middleware('throttle:10,1')
         ->name('login');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'no.baneado'])->group(function () {
         Route::get('me', [AuthApiController::class, 'me'])->name('me');
         Route::post('logout', [AuthApiController::class, 'logout'])->name('logout');
     });
@@ -50,7 +50,7 @@ Route::middleware('throttle:60,1')->group(function () {
 });
 
 // 4, 5 y 6 (escritura). Requieren token.
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'no.baneado', 'throttle:60,1'])->group(function () {
     // 4. Pedidos
     Route::get('pedidos', [PedidoApiController::class, 'index'])->name('api.pedidos.index');
     Route::post('pedidos', [PedidoApiController::class, 'store'])->name('api.pedidos.store');

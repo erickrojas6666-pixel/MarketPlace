@@ -23,6 +23,10 @@ class AdminDashboardController extends Controller
                 'totalServicios' => Servicio::count(),
                 'totalPedidos' => Pedido::count(),
                 'totalCategorias' => Categoria::count(),
+                'pedidosEnRevision' => Pedido::where('moderacion_estado', Pedido::MOD_EN_REVISION)
+                    ->where('estado', Pedido::PENDIENTE)
+                    ->count(),
+                'usuariosBaneados' => User::whereNotNull('baneado_en')->count(),
             ],
             'prestadoresPendientesLista' => PerfilPrestador::with('user')
                 ->where('estado_verificacion', 'pendiente')

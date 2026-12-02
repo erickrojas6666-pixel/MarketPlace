@@ -432,7 +432,7 @@ class DisputasTest extends TestCase
         $this->actingAs($mediador)->getJson(route('evidencias.index', $pedido))->assertForbidden();
     }
 
-    public function test_las_partes_ven_la_decision_en_su_dashboard(): void
+    public function test_las_partes_ven_la_decision_en_su_pestana_de_pedidos(): void
     {
         [$prestador, , $servicio] = $this->prestador();
         $cliente = $this->cliente();
@@ -440,11 +440,12 @@ class DisputasTest extends TestCase
         $disputa = $this->abrirDisputa($cliente, $pedido);
         $this->resolver($this->mediador(), $disputa, Disputa::FAVOR_CLIENTE);
 
-        $delCliente = $this->props($this->actingAs($cliente)->get(route('dashboard'))->assertOk());
-        $this->assertSame(Disputa::RESUELTA_FAVOR_CLIENTE, $delCliente['misPedidos'][0]['disputa']['estado']);
-        $this->assertSame(self::NOTAS, $delCliente['misPedidos'][0]['disputa']['resolucion_notas']);
+        // Los pedidos viven en la pestaña "Pedidos" (antes iban dentro del dashboard).
+        $delCliente = $this->props($this->actingAs($cliente)->get(route('pedidos.index'))->assertOk());
+        $this->assertSame(Disputa::RESUELTA_FAVOR_CLIENTE, $delCliente['pedidos'][0]['disputa']['estado']);
+        $this->assertSame(self::NOTAS, $delCliente['pedidos'][0]['disputa']['resolucion_notas']);
 
-        $delPrestador = $this->props($this->actingAs($prestador)->get(route('dashboard'))->assertOk());
+        $delPrestador = $this->props($this->actingAs($prestador)->get(route('pedidos.index'))->assertOk());
         $this->assertSame(Disputa::RESUELTA_FAVOR_CLIENTE, $delPrestador['pedidos'][0]['disputa']['estado']);
     }
 

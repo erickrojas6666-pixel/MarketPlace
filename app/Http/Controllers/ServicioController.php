@@ -48,6 +48,7 @@ class ServicioController extends Controller
                 'fotos',
             ])
             ->activos()
+            ->deCuentaActiva()
             ->whereHas(
                 'perfilPrestador',
                 fn ($q) => $q->where('estado_verificacion', PerfilPrestador::ESTADO_VERIFICADO)

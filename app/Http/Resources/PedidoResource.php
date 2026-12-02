@@ -37,6 +37,9 @@ class PedidoResource extends JsonResource
                 'nombre' => $this->servicio->perfilPrestador?->user?->nombre,
             ]),
             'direccion_servicio' => $this->direccion_servicio,
+            'comentarios'        => $this->comentarios,
+            // true: el filtro de seguridad retuvo la solicitud y el prestador aún no la ve.
+            'en_revision'        => $this->enRevision(),
             'fecha_programada'   => $this->fecha_programada?->toIso8601String(),
             'created_at'         => $this->created_at?->toIso8601String(),
         ];

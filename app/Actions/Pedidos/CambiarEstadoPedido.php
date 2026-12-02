@@ -47,6 +47,12 @@ class CambiarEstadoPedido
             $actores[] = TransicionesPedido::MEDIADOR;
         }
 
+        // Pedido retenido por moderación (o rechazado por ella): el prestador no sabe que existe,
+        // así que no puede aceptarlo, rechazarlo ni abrir su detalle (se responde 403/404 como a un ajeno).
+        if ($pedido->ocultoParaPrestador()) {
+            return array_values(array_intersect($actores, [TransicionesPedido::CLIENTE]));
+        }
+
         return $actores;
     }
 

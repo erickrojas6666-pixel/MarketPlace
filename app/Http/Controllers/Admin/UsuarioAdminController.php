@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Usuarios\GestionBaneo;
 use App\Http\Controllers\Controller;
 use App\Models\PerfilPrestador;
 use App\Models\User;
@@ -23,12 +24,29 @@ class UsuarioAdminController extends Controller
     /**
      * Muestra el listado de usuarios y sus roles asignados.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $filtros = $request->validate([
+            'q'       => ['nullable', 'string', 'max:100'],
+            'baneados' => ['nullable', 'boolean'],
+        ]);
+
+        $texto    = $filtros['q'] ?? null;
+        $baneados = $request->boolean('baneados');
+
         $usuarios = User::with('roles')
+            ->when($texto, function ($q) use ($texto) {
+                // Se escapan % y _ para que el texto no funcione como comodín.
+                $like = '%'.addcslashes($texto, '%_\\').'%';
+
+                $q->where(fn ($w) => $w->where('nombre', 'like', $like)->orWhere('email', 'like', $like));
+            })
+            ->when($baneados, fn ($q) => $q->whereNotNull('baneado_en'))
             ->latest()
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString()
+            // El motivo del baneo es una nota interna: solo viaja a este panel de administración.
+            ->through(fn (User $u) => $u->makeVisible('motivo_baneo'));
 
         // Un admin no debe poder ofrecer ni asignar 'superadmin'.
         $roles = $this->rolesAsignables(Auth::user());
@@ -36,7 +54,37 @@ class UsuarioAdminController extends Controller
         return Inertia::render('Admin/Usuarios/Index', [
             'usuarios' => $usuarios,
             'roles'    => $roles,
+            'filtros'  => ['q' => $texto, 'baneados' => $baneados],
+            'minMotivoBaneo' => GestionBaneo::MIN_MOTIVO,
         ]);
+    }
+
+    /** Banea una cuenta: no podrá iniciar sesión ni usar la API, y su sesión actual se cierra. */
+    public function banear(Request $request, User $usuario, GestionBaneo $baneo): RedirectResponse
+    {
+        $datos = $request->validate([
+            'motivo' => ['required', 'string', 'min:'.GestionBaneo::MIN_MOTIVO, 'max:500'],
+        ]);
+
+        $error = $baneo->banear($request->user(), $usuario, $datos['motivo']);
+
+        if ($error !== null) {
+            return redirect()->back()->with('error', $error);
+        }
+
+        return redirect()->back()->with('success', 'Cuenta baneada. Ya no puede iniciar sesión ni usar la plataforma.');
+    }
+
+    /** Quita el baneo: la cuenta y sus servicios vuelven a funcionar. */
+    public function reactivar(Request $request, User $usuario, GestionBaneo $baneo): RedirectResponse
+    {
+        $error = $baneo->reactivar($request->user(), $usuario);
+
+        if ($error !== null) {
+            return redirect()->back()->with('error', $error);
+        }
+
+        return redirect()->back()->with('success', 'Cuenta reactivada.');
     }
 
     /**

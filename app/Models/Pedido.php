@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
  * @property string $estado
  * @property string $direccion_servicio
  * @property \Carbon\Carbon|null $fecha_programada
+ * @property string|null $comentarios
+ * @property string|null $moderacion_estado
+ * @property array|null $moderacion_motivos
  * @property-read User $cliente
  * @property-read User $user
  * @property-read Servicio $servicio
@@ -61,6 +65,11 @@ class Pedido extends Model
         self::CANCELADO,
     ];
 
+    // Moderación del texto de la solicitud (ver App\Support\Moderacion). NULL = sin hallazgos.
+    public const MOD_EN_REVISION = 'en_revision'; // retenido: el prestador aún no lo ve
+    public const MOD_APROBADO    = 'aprobado';    // un administrador lo liberó
+    public const MOD_RECHAZADO   = 'rechazado';   // un administrador lo rechazó (el pedido queda cancelado)
+
     protected $table = 'pedidos';
 
     /** 'estado' sigue asignable porque los controladores actuales lo usan; pasará a la máquina de estados. */
@@ -70,13 +79,48 @@ class Pedido extends Model
         'estado',
         'direccion_servicio',
         'fecha_programada',
+        'comentarios',
+    ];
+
+    /**
+     * Datos internos de moderación: no viajan al cliente ni al prestador (así no se revela
+     * qué palabras dispararon el filtro). Los campos de moderación NO son asignables en masa:
+     * se escriben con forceFill() desde el flujo de moderación.
+     */
+    protected $hidden = [
+        'moderacion_motivos',
+        'moderado_por',
+        'moderado_en',
     ];
 
     protected $casts = [
         'cliente_id'       => 'integer',
         'servicio_id'      => 'integer',
         'fecha_programada' => 'datetime',
+        'moderacion_motivos' => 'array',
+        'moderado_en'      => 'datetime',
     ];
+
+    /** Retenido por el filtro, a la espera de que un administrador lo revise. */
+    public function enRevision(): bool
+    {
+        return $this->moderacion_estado === self::MOD_EN_REVISION;
+    }
+
+    /** El prestador no debe ver pedidos retenidos ni los que moderación rechazó. */
+    public function ocultoParaPrestador(): bool
+    {
+        return in_array($this->moderacion_estado, [self::MOD_EN_REVISION, self::MOD_RECHAZADO], true);
+    }
+
+    /** Pedidos que el prestador puede ver (sin filtro de moderación, o ya aprobados). */
+    public function scopeVisibleParaPrestador(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereNull('moderacion_estado')
+                ->orWhere('moderacion_estado', self::MOD_APROBADO);
+        });
+    }
 
     public function cliente(): BelongsTo
     {

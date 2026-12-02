@@ -21,7 +21,10 @@ const form = useForm({
   servicio_id: null,
   direccion_servicio: '',
   fecha_deseada: '',
+  comentarios: '',
 })
+
+const MAX_COMENTARIOS = 1000
 
 const claseInput =
   'block w-full rounded-xl border-slate-300 focus:border-principal focus:ring-principal text-sm shadow-sm py-2 px-3 placeholder:text-slate-400'
@@ -42,6 +45,7 @@ watch(
     form.clearErrors()
     form.direccion_servicio = ''
     form.fecha_deseada = ''
+    form.comentarios = ''
     form.servicio_id = s?.id ?? null
   }
 )
@@ -61,6 +65,7 @@ const enviar = async () => {
         servicio_id: form.servicio_id,
         direccion_servicio: form.direccion_servicio,
         fecha_deseada: form.fecha_deseada || null,
+        comentarios: form.comentarios?.trim() || null,
       },
       descripcion: `Solicitud de ${props.servicio?.titulo ?? 'servicio'}`,
     })
@@ -115,7 +120,7 @@ const enviar = async () => {
             <p class="text-sm text-gris-medio">
               El prestador recibirá tu solicitud de
               <strong class="text-principal">{{ servicio.titulo }}</strong>.
-              Podrás seguirla en tu panel.
+              Podrás seguirla en la pestaña Pedidos.
             </p>
           </div>
 
@@ -128,7 +133,7 @@ const enviar = async () => {
               Seguir explorando
             </button>
             <Link
-              :href="route('dashboard')"
+              :href="route('pedidos.index')"
               class="flex-1 py-2.5 bg-principal hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow-md text-center transition active:scale-95"
             >
               Ver mis pedidos
@@ -178,6 +183,23 @@ const enviar = async () => {
                 :class="claseInput"
               />
               <span v-if="form.errors.fecha_deseada" class="block mt-1 text-xs font-semibold text-red-600">{{ form.errors.fecha_deseada }}</span>
+            </div>
+
+            <div>
+              <label for="comentarios-solicitud" :class="claseLabel">Descripción del lugar o comentarios (opcional)</label>
+              <textarea
+                id="comentarios-solicitud"
+                v-model="form.comentarios"
+                rows="4"
+                :maxlength="MAX_COMENTARIOS"
+                placeholder="Ej: Casa de dos pisos con portón negro. El baño está en la planta alta y hay un perro en el patio. Toca el timbre dos veces."
+                :class="claseInput"
+              ></textarea>
+              <div class="mt-1 flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-red-600">{{ form.errors.comentarios }}</span>
+                <span class="shrink-0 text-[11px] text-gris-medio">{{ form.comentarios.length }}/{{ MAX_COMENTARIOS }}</span>
+              </div>
+              <p class="text-[11px] text-gris-medio">Ayuda al prestador a llegar y a saber qué esperar. No pongas datos de pago ni contraseñas.</p>
             </div>
 
             <span v-if="form.errors.servicio_id" class="block text-xs font-semibold text-red-600">{{ form.errors.servicio_id }}</span>

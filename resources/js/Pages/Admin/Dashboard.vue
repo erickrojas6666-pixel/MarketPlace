@@ -68,6 +68,13 @@ const accesos = [
     icono: iconos.categorias,
   },
   {
+    titulo: 'Moderación',
+    texto: 'Revisa pedidos retenidos por el filtro y bloquea cuentas problemáticas.',
+    ruta: 'admin.moderacion.index',
+    icono: iconos.cerrar,
+    aviso: props.metrics?.pedidosEnRevision || 0,
+  },
+  {
     titulo: 'Prestadores',
     texto: 'Revisa perfiles y verifica a los profesionales.',
     ruta: 'admin.prestadores.index',
@@ -220,6 +227,10 @@ const procesarVerificacion = () => {
               <div>
                 <h3 class="font-extrabold text-base text-principal group-hover:text-acento transition-colors duration-200">
                   {{ a.titulo }}
+                  <span
+                    v-if="a.aviso > 0"
+                    class="ml-2 align-middle min-w-5 h-5 px-1.5 rounded-full bg-acento text-principal text-[11px] font-extrabold inline-flex items-center justify-center"
+                  >{{ a.aviso }}</span>
                 </h3>
                 <p class="text-xs text-gris-medio mt-1.5 leading-relaxed">{{ a.texto }}</p>
               </div>

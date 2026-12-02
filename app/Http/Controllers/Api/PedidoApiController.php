@@ -39,7 +39,11 @@ class PedidoApiController extends Controller
             ->with(self::RELACIONES)
             ->where(function ($donde) use ($usuario) {
                 $donde->where('cliente_id', $usuario->id)
-                    ->orWhereHas('servicio.perfilPrestador', fn ($p) => $p->where('user_id', $usuario->id));
+                    // Como prestador, solo los pedidos que no están retenidos por moderación.
+                    ->orWhere(function ($comoPrestador) use ($usuario) {
+                        $comoPrestador->visibleParaPrestador()
+                            ->whereHas('servicio.perfilPrestador', fn ($p) => $p->where('user_id', $usuario->id));
+                    });
             })
             ->when($filtros['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
             ->latest('id')
@@ -65,6 +69,7 @@ class PedidoApiController extends Controller
             'servicio_id'        => ['required', 'integer', 'exists:servicios,id'],
             'direccion_servicio' => ['required', 'string', 'max:255'],
             'fecha_deseada'      => ['nullable', 'date', 'after_or_equal:today'],
+            'comentarios'        => ['nullable', 'string', 'max:1000'],
         ]);
 
         $usuario = $request->user();

@@ -6,22 +6,22 @@ use App\Models\Categoria;
 use App\Models\Pedido;
 use App\Models\PerfilPrestador;
 use App\Models\Servicio;
+use App\Support\Pedidos\ResumenPedidos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
-use Illuminate\Session\Store;
 use Inertia\Response;
 use Throwable;
 
+/**
+ * Inicio: el prestador administra sus servicios; el cliente explora y contrata desde aquí mismo.
+ * Los pedidos viven en su propia pestaña (PedidoController::index); aquí solo va un resumen.
+ */
 class DashboardController extends Controller
 {
-    /** Límites para no enviar listas sin tope al navegador (aún no hay paginación en la vista). */
-    private const MAX_PEDIDOS = 50;
+    /** Límites para no enviar listas sin tope al navegador (el catálogo completo está en "Explorar"). */
     private const MAX_CATALOGO = 100;
     private const MAX_NOTIFICACIONES = 20;
-
-    /** Disputa del pedido (RF-38): solo lo que ven las dos partes; nada del mediador. */
-    private const DISPUTA = 'disputa:id,pedido_id,estado,motivo,resolucion_notas';
 
     public function __invoke(Request $request): Response
     {
@@ -32,11 +32,14 @@ class DashboardController extends Controller
             'esPrestador'       => false,
             'perfil'            => null,
             'servicios'         => [],
-            'pedidos'           => [],
-            'misPedidos'        => [],
             'categorias'        => [],
             'todosLosServicios' => [],
             'notificaciones'    => [],
+            'resumenPedidos'    => [
+                'porAtender'  => 0, // esperan una acción de esta persona
+                'activos'     => 0, // en marcha (cliente) / en curso (prestador)
+                'completados' => 0,
+            ],
         ];
 
         try {
@@ -53,43 +56,43 @@ class DashboardController extends Controller
                     ->latest()
                     ->get();
 
-                // Del cliente solo viajan id y nombre; nunca correo, teléfono ni códigos.
-                $datos['pedidos'] = Pedido::whereHas(
-                    'servicio',
-                    fn ($q) => $q->where('perfil_prestador_id', $perfil->id)
-                )
-                    ->with([
-                        'cliente:id,nombre',
-                        'servicio.categoria:id,nombre',
-                        self::DISPUTA,
-                    ])
-                    ->latest()
-                    ->limit(self::MAX_PEDIDOS)
-                    ->get();
+                $porEstado = ResumenPedidos::consultaDelPrestador((int) $perfil->id)
+                    ->selectRaw('estado, count(*) as total')
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado');
+
+                $datos['resumenPedidos'] = [
+                    'porAtender'  => (int) collect(ResumenPedidos::estadosPorAtenderPrestador())->sum(fn ($e) => $porEstado[$e] ?? 0),
+                    'activos'     => (int) ($porEstado[Pedido::EN_PROGRESO] ?? 0),
+                    'completados' => (int) collect([Pedido::COMPLETADO, Pedido::CONFIRMADO])->sum(fn ($e) => $porEstado[$e] ?? 0),
+                ];
             } else {
-                $datos['misPedidos'] = Pedido::where('cliente_id', $user->id)
-                    ->with([
-                        'servicio.categoria:id,nombre',
-                        'servicio.perfilPrestador:id,user_id',
-                        'servicio.perfilPrestador.user:id,nombre',
-                        'resena',
-                        self::DISPUTA,
-                    ])
-                    ->latest()
-                    ->limit(self::MAX_PEDIDOS)
-                    ->get();
+                $porEstado = Pedido::where('cliente_id', $user->id)
+                    ->selectRaw('estado, count(*) as total')
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado');
+
+                $datos['resumenPedidos'] = [
+                    'porAtender'  => (int) collect(ResumenPedidos::estadosPorAtenderCliente())->sum(fn ($e) => $porEstado[$e] ?? 0),
+                    'activos'     => (int) collect([Pedido::PENDIENTE, Pedido::ACEPTADO, Pedido::PAGADO, Pedido::EN_PROGRESO, Pedido::EN_DISPUTA])
+                        ->sum(fn ($e) => $porEstado[$e] ?? 0),
+                    'completados' => (int) collect([Pedido::COMPLETADO, Pedido::CONFIRMADO])->sum(fn ($e) => $porEstado[$e] ?? 0),
+                ];
             }
 
-            // Catálogo: solo servicios activos de prestadores verificados (RF-08).
+            // Catálogo para contratar desde el inicio: solo servicios activos de prestadores
+            // verificados y sin baneo (RF-08), sin los del propio usuario.
             $datos['todosLosServicios'] = Servicio::with([
                 'categoria:id,nombre',
                 'perfilPrestador:id,user_id',
-                'perfilPrestador.user:id,nombre',
+                'perfilPrestador.user:id,nombre,foto_path',
             ])
-                ->where('activo', true)
+                ->activos()
+                ->deCuentaActiva()
                 ->whereHas(
                     'perfilPrestador',
                     fn ($q) => $q->where('estado_verificacion', PerfilPrestador::ESTADO_VERIFICADO)
+                        ->where('user_id', '!=', $user->id)
                 )
                 ->latest()
                 ->limit(self::MAX_CATALOGO)

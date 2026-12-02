@@ -27,12 +27,19 @@ final class AccesoChat
 
     public static function esParte(User $user, Pedido $pedido): bool
     {
-        return PedidoPolicy::esCliente($user, $pedido) || PedidoPolicy::esPrestador($user, $pedido);
+        if (PedidoPolicy::esCliente($user, $pedido)) {
+            return true;
+        }
+
+        // Si moderación retuvo o rechazó el pedido, el prestador todavía no es parte de la conversación.
+        return PedidoPolicy::esPrestador($user, $pedido) && ! $pedido->ocultoParaPrestador();
     }
 
     public static function puedeEscribir(User $user, Pedido $pedido): bool
     {
-        return self::esParte($user, $pedido) && in_array($pedido->estado, self::ESCRIBIBLES, true);
+        return self::esParte($user, $pedido)
+            && ! $pedido->enRevision()
+            && in_array($pedido->estado, self::ESCRIBIBLES, true);
     }
 
     /** La otra persona de la conversación. */
