@@ -13,6 +13,10 @@ const props = defineProps({
   categorias: { type: Array, default: () => [] },
   todosLosServicios: { type: Array, default: () => [] },
   notificaciones: { type: Array, default: () => [] },
+  // Cliente: tarjetas del panel. Los pedidos completos viven en la pestaña Pedidos.
+  pedidosPorAtender: { type: Array, default: () => [] },
+  pedidosEnCurso: { type: Array, default: () => [] },
+  serviciosContratados: { type: Array, default: () => [] },
   // { porAtender, activos, completados }: el detalle vive en la pestaña Pedidos.
   resumenPedidos: { type: Object, default: () => ({ porAtender: 0, activos: 0, completados: 0 }) },
 })
@@ -46,6 +50,7 @@ const iconos = {
   servicios: 'M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z',
   alerta: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
   flecha: 'M13 7l5 5m0 0l-5 5m5-5H6',
+  info: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
   cuadros: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z',
   lista: 'M4 6h16M4 12h16M4 18h16',
 }
@@ -82,32 +87,120 @@ const estiloVerificacion = computed(() => {
 
 const serviciosActivos = computed(() => props.servicios.filter((s) => s.activo).length)
 
-/* ---------- CONTRATAR DESDE EL INICIO (CLIENTE) ---------- */
-const busquedaCatalogo = ref('')
-const categoriaCatalogo = ref(null)
+/* ---------- INICIO DEL CLIENTE ---------- */
 const servicioASolicitar = ref(null)
 
-const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const clienteNuevo = computed(() => props.resumenPedidos.activos === 0 && props.resumenPedidos.completados === 0)
 
-const catalogoVisible = computed(() => {
-  const texto = sinTildes(busquedaCatalogo.value).trim()
-  return props.todosLosServicios.filter((s) => {
-    if (categoriaCatalogo.value && s.categoria_id !== categoriaCatalogo.value) return false
-    if (!texto) return true
-    return sinTildes(`${s.titulo} ${s.descripcion} ${s.categoria?.nombre ?? ''}`).includes(texto)
-  })
+const saludoCliente = computed(() => {
+  if (props.resumenPedidos.porAtender > 0) return 'Esto es lo que necesita tu atención hoy.'
+  if (clienteNuevo.value) return 'Pide tu primer servicio en un momento.'
+  return '¿Qué servicio necesitas hoy?'
 })
 
+const nombreDe = (usuario, porDefecto) => usuario?.nombre || usuario?.name || porDefecto
+
+// Servicio del catálogo (para "Pedir de nuevo")
 const nombrePrestador = (s) =>
   s?.perfil_prestador?.user?.nombre || s?.perfilPrestador?.user?.nombre || 'Prestador verificado'
 const fotoPrestador = (s) => s?.perfil_prestador?.user?.foto_url || s?.perfilPrestador?.user?.foto_url || null
 
-const claseChip = (activo) => [
-  'shrink-0 inline-flex items-center px-3.5 py-2 rounded-full border-2 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95',
-  activo
-    ? 'bg-principal text-white border-principal shadow-md'
-    : 'bg-white text-principal border-slate-200 hover:border-principal/40 hover:bg-niebla/60',
-]
+// Pedido (para las tarjetas)
+const usuarioPrestador = (p) => p.servicio?.perfilPrestador?.user ?? p.servicio?.perfil_prestador?.user ?? null
+const nombrePrestadorCompleto = (p) => nombreDe(usuarioPrestador(p), 'Prestador verificado')
+const nombrePrestadorCorto = (p) => {
+  const n = nombreDe(usuarioPrestador(p), '')
+  return n ? n.split(' ')[0] : 'El prestador'
+}
+
+const iniciales = (texto) => {
+  const partes = String(texto || '?').trim().split(/\s+/)
+  return ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase() || '?'
+}
+
+const fecha = (valor) => {
+  if (!valor) return ''
+  return new Date(valor).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+// Barra de progreso de 5 tramos (la misma de la pestaña Pedidos).
+const PASOS = { pendiente: 1, aceptado: 2, pagado: 2, en_progreso: 3, en_disputa: 4, completado: 4, confirmado: 5 }
+const pasoDe = (p) => PASOS[p.estado] ?? 0
+
+const NOMBRES_PASO = ['Solicitado', 'Aceptado', 'En progreso', 'Completado', 'Confirmado']
+const nombrePaso = (p) => {
+  if (p.estado === 'en_disputa') return 'En disputa'
+  if (p.estado === 'pagado') return 'Pagado'
+  return NOMBRES_PASO[pasoDe(p) - 1] || ''
+}
+
+const claseTramo = (paso, indice) => {
+  if (paso === 5 || indice < paso - 1) return 'bg-principal'
+  if (indice === paso - 1) return 'bg-acento'
+  return 'bg-slate-200'
+}
+
+const TONOS = {
+  atencion: 'bg-amber-50 text-amber-800 border-amber-200',
+  neutro: 'bg-niebla text-principal border-principal/10',
+  disputa: 'bg-orange-50 text-orange-800 border-orange-200',
+}
+const ICONO_TONO = {
+  atencion: iconos.alerta,
+  neutro: iconos.info,
+  disputa: iconos.alerta,
+}
+const CHIP_TONO = {
+  atencion: 'bg-amber-100 text-amber-600',
+  neutro: 'bg-white text-principal',
+  disputa: 'bg-orange-100 text-orange-600',
+}
+
+// Mensaje claro de lo que está pasando con el pedido.
+const mensajeDe = (p) => {
+  const quien = nombrePrestadorCorto(p)
+  if (p.moderacion_estado === 'en_revision') {
+    return { texto: 'Tu solicitud está en revisión de seguridad. Se enviará al prestador en cuanto se apruebe.', tono: 'atencion' }
+  }
+  switch (p.estado) {
+    case 'pendiente':
+      return { texto: `Tu solicitud fue enviada. ${quien} la revisará pronto.`, tono: 'neutro' }
+    case 'aceptado':
+      return { texto: `${quien} aceptó tu solicitud. Realiza el pago para continuar.`, tono: 'atencion' }
+    case 'pagado':
+      return { texto: `Pago recibido. ${quien} empezará el trabajo pronto.`, tono: 'neutro' }
+    case 'en_progreso':
+      return { texto: `${quien} está trabajando en tu pedido.`, tono: 'neutro' }
+    case 'en_disputa':
+      return { texto: 'Tu disputa está abierta. Un mediador la revisará y el pago sigue retenido hasta que decida.', tono: 'disputa' }
+    case 'completado':
+      return { texto: `${quien} terminó el trabajo. Confírmalo si todo quedó bien.`, tono: 'atencion' }
+    default:
+      return { texto: String(p.estado || '').replace('_', ' '), tono: 'neutro' }
+  }
+}
+
+// Bloques del panel: lo que le toca al cliente y lo que está en marcha.
+const bloquesPedidos = computed(() => [
+  { clave: 'atencion', titulo: 'Te toca a ti', pedidos: props.pedidosPorAtender, total: props.resumenPedidos.porAtender },
+  { clave: 'curso', titulo: 'En curso', pedidos: props.pedidosEnCurso, total: props.pedidosEnCurso.length },
+])
+
+// Servicios que ya contrató y que siguen disponibles en el catálogo.
+const recontratar = computed(() =>
+  props.serviciosContratados
+    .map((id) => props.todosLosServicios.find((s) => s.id === id))
+    .filter(Boolean)
+)
+
+// Pago del pedido: con la pasarela real el servidor responde con una redirección a Mercado Pago.
+const pagarPedido = (pedidoId) => {
+  router.post(route('pedidos.pagar', pedidoId), {}, { preserveScroll: true })
+}
+
+const confirmarPedido = (pedidoId) => {
+  router.patch(route('pedidos.updateEstado', pedidoId), { estado: 'confirmado' }, { preserveScroll: true })
+}
 
 /* ---------- MIS SERVICIOS (PRESTADOR) ---------- */
 const vistaServicios = ref('cuadros')
@@ -595,10 +688,11 @@ const marcarNotificacionesLeidas = () => {
       </div>
 
       <!-- =====================================================
-           VISTA PARA EL CLIENTE: contratar desde el inicio
+           VISTA PARA EL CLIENTE: panel personal
            ===================================================== -->
-      <div v-else class="space-y-6">
+      <div v-else class="space-y-7">
 
+        <!-- Banner -->
         <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-principal via-principal to-[#1d4a8a] px-6 py-6 sm:px-8 sm:py-7 shadow-xl shadow-principal/20">
           <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-acento/20 blur-2xl"></div>
           <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-white/5"></div>
@@ -608,7 +702,7 @@ const marcarNotificacionesLeidas = () => {
               <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
                 Hola, <span class="text-acento">{{ nombreUsuario }}</span>
               </h1>
-              <p class="text-sm text-niebla/80">¿Qué servicio necesitas hoy? Pídelo aquí mismo.</p>
+              <p class="text-sm text-niebla/80">{{ saludoCliente }}</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
@@ -625,131 +719,178 @@ const marcarNotificacionesLeidas = () => {
                 :href="route('servicios.index')"
                 class="inline-flex items-center gap-2 px-5 py-3 bg-acento text-principal text-sm font-bold rounded-xl shadow-md hover:bg-yellow-400 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 active:scale-95"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.buscar" />
                 </svg>
-                Explorar por zona y mapa
+                Explorar en la zona
               </Link>
             </div>
           </div>
         </section>
 
-        <!-- Pedidos que necesitan acción del cliente -->
-        <Link
-          v-if="resumenPedidos.porAtender > 0"
-          :href="route('pedidos.index')"
-          class="flex items-center gap-4 p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-800 hover:bg-amber-100 transition"
-        >
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.alerta" />
-            </svg>
-          </div>
-          <p class="text-sm font-extrabold flex-1">
-            Tienes {{ resumenPedidos.porAtender }} {{ resumenPedidos.porAtender === 1 ? 'pedido que necesita' : 'pedidos que necesitan' }} tu atención (pagar o confirmar).
-          </p>
-          <span class="text-sm font-bold shrink-0">Ver pedidos →</span>
-        </Link>
-
-        <!-- Catálogo -->
-        <section class="space-y-4">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <h2 class="text-2xl font-extrabold text-principal tracking-tight">Servicios disponibles</h2>
-              <p class="text-sm text-gris-medio mt-0.5">Elige uno y solicítalo en un momento.</p>
-            </div>
-            <span class="min-w-8 h-8 px-3 rounded-full bg-white text-principal text-sm font-extrabold flex items-center justify-center border-2 border-slate-200/90 shadow-sm">
-              {{ catalogoVisible.length }}
-            </span>
-          </div>
-
-          <div class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md p-4 sm:p-5 space-y-4">
-            <div>
-              <label for="buscar-catalogo" class="sr-only">Buscar un servicio</label>
-              <input
-                id="buscar-catalogo"
-                v-model="busquedaCatalogo"
-                type="search"
-                placeholder="Buscar por servicio o descripción..."
-                class="block w-full rounded-xl border-slate-300 focus:border-principal focus:ring-principal text-sm shadow-sm py-2.5 px-4 placeholder:text-slate-400"
-              />
-            </div>
-
-            <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible -mx-1 px-1 pb-1">
-              <button type="button" @click="categoriaCatalogo = null" :class="claseChip(categoriaCatalogo === null)">Todas</button>
-              <button
-                v-for="c in categorias"
-                :key="c.id"
-                type="button"
-                @click="categoriaCatalogo = categoriaCatalogo === c.id ? null : c.id"
-                :class="claseChip(categoriaCatalogo === c.id)"
+        <!-- Te toca a ti / En curso -->
+        <template v-for="b in bloquesPedidos" :key="b.clave">
+          <section v-if="b.pedidos.length || b.clave === 'curso'" class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg font-extrabold text-principal tracking-tight">{{ b.titulo }}</h2>
+              <span
+                v-if="b.clave === 'atencion'"
+                class="min-w-6 h-6 px-2 rounded-full bg-acento text-principal text-xs font-extrabold flex items-center justify-center"
               >
-                {{ c.nombre }}
-              </button>
+                {{ b.total }}
+              </span>
+              <Link
+                v-if="b.pedidos.length && (b.clave === 'atencion' || !pedidosPorAtender.length)"
+                :href="route('pedidos.index')"
+                class="ml-auto text-xs font-bold text-principal hover:underline"
+              >
+                Ver todos mis pedidos
+              </Link>
             </div>
-          </div>
 
-          <div
-            v-if="!catalogoVisible.length"
-            class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md py-12 px-6 flex flex-col items-center text-center"
-          >
-            <p class="text-sm font-bold text-principal">No hay servicios con esos filtros</p>
-            <p class="text-xs text-gris-medio mt-1 mb-4">Prueba otra búsqueda o explora por tu zona.</p>
-            <Link
-              :href="route('servicios.index')"
-              class="inline-flex items-center gap-2 px-5 py-2.5 bg-principal hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow-md transition active:scale-95"
-            >
-              Explorar servicios
-            </Link>
-          </div>
-
-          <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <article
-              v-for="s in catalogoVisible"
-              :key="s.id"
-              class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-md hover:shadow-2xl hover:border-principal/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between"
-            >
-              <div class="p-6 space-y-3">
-                <div class="flex justify-between items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-principal bg-niebla px-3 py-1 rounded-full border border-principal/15 truncate">
-                    {{ s.categoria?.nombre || 'General' }}
-                  </span>
-                  <span class="shrink-0 text-sm font-extrabold text-principal bg-acento/20 border border-acento/50 px-3 py-1 rounded-full">
-                    ${{ precioDe(s) }}
-                  </span>
-                </div>
-                <h3 class="text-lg font-extrabold text-principal tracking-tight">{{ s.titulo }}</h3>
-                <p class="text-sm text-gris-medio leading-relaxed line-clamp-3">{{ s.descripcion }}</p>
-              </div>
-
-              <div class="px-6 py-4 bg-niebla/40 border-t border-slate-200 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <AvatarUsuario :nombre="nombrePrestador(s)" :url="fotoPrestador(s)" clase="w-9 h-9 text-xs" />
+            <div v-if="b.pedidos.length" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <article
+                v-for="p in b.pedidos"
+                :key="p.id"
+                class="bg-white rounded-2xl border-2 border-l-[6px] shadow-md p-4 sm:p-5 space-y-3.5 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
+                :class="b.clave === 'atencion' ? 'border-acento border-l-acento' : 'border-slate-200/90 border-l-[#1d4a8a]'"
+              >
+                <!-- Encabezado -->
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-principal to-[#1d4a8a] text-white font-extrabold text-sm flex items-center justify-center shadow-sm ring-4 ring-niebla">
+                    {{ iniciales(nombrePrestadorCompleto(p)) }}
+                  </div>
                   <div class="min-w-0">
-                    <p class="text-[11px] text-gris-medio leading-none">Por</p>
-                    <Link
-                      v-if="s.perfil_prestador?.id"
-                      :href="route('prestadores.show', s.perfil_prestador.id)"
-                      class="block text-xs font-bold text-principal truncate mt-0.5 hover:underline"
-                    >
-                      {{ nombrePrestador(s) }}
-                    </Link>
-                    <p v-else class="text-xs font-bold text-principal truncate mt-0.5">{{ nombrePrestador(s) }}</p>
+                    <h3 class="text-base font-extrabold text-principal tracking-tight truncate">
+                      {{ p.servicio?.titulo || ('Pedido #' + p.id) }}
+                    </h3>
+                    <p class="text-xs text-gris-medio mt-0.5">
+                      Con {{ nombrePrestadorCompleto(p) }}<template v-if="p.created_at"> · {{ fecha(p.created_at) }}</template>
+                    </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  @click="servicioASolicitar = s"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl shadow-sm transition-all duration-200 active:scale-95 bg-principal text-white hover:bg-slate-800"
-                >
-                  Solicitar
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.flecha" />
-                  </svg>
-                </button>
+                <!-- Progreso -->
+                <div v-if="pasoDe(p) > 0" class="space-y-1.5">
+                  <div class="flex gap-1.5">
+                    <span v-for="i in 5" :key="i" class="flex-1 h-2 rounded-full" :class="claseTramo(pasoDe(p), i - 1)"></span>
+                  </div>
+                  <p class="text-[11px] font-semibold text-gris-medio">
+                    Paso {{ pasoDe(p) }} de 5<template v-if="nombrePaso(p)"> · {{ nombrePaso(p) }}</template>
+                  </p>
+                </div>
+
+                <!-- Qué está pasando -->
+                <template v-for="m in [mensajeDe(p)]" :key="p.id + '-msg'">
+                  <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-sm font-semibold" :class="TONOS[m.tono]">
+                    <span class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center" :class="CHIP_TONO[m.tono]">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" :d="ICONO_TONO[m.tono]" />
+                      </svg>
+                    </span>
+                    <span>{{ m.texto }}</span>
+                  </div>
+                </template>
+
+                <!-- Acciones -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    v-if="p.estado === 'aceptado'"
+                    type="button"
+                    @click="pagarPedido(p.id)"
+                    class="px-5 py-2.5 bg-acento text-principal text-sm font-bold rounded-xl shadow-md hover:bg-yellow-400 hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    Pagar
+                  </button>
+                  <button
+                    v-if="p.estado === 'completado'"
+                    type="button"
+                    @click="confirmarPedido(p.id)"
+                    class="px-5 py-2.5 bg-acento text-principal text-sm font-bold rounded-xl shadow-md hover:bg-yellow-400 hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    Confirmar trabajo
+                  </button>
+                  <Link
+                    :href="route('pedidos.index')"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-[13px] font-bold bg-sky-50 text-principal border-sky-200 hover:bg-sky-100 hover:border-sky-300 transition-all duration-200 active:scale-95"
+                  >
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.info" />
+                    </svg>
+                    Ver detalles
+                  </Link>
+                </div>
+              </article>
+            </div>
+
+            <!-- Nada en curso -->
+            <div v-else class="bg-white rounded-2xl border-2 border-dashed border-slate-300 py-9 px-6 flex flex-col items-center text-center">
+              <div class="w-12 h-12 rounded-2xl bg-niebla text-principal flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.pedidos" />
+                </svg>
               </div>
-            </article>
+              <p class="text-sm font-bold text-principal">No tienes pedidos en curso</p>
+              <p class="text-xs text-gris-medio mt-1 mb-4">Cuando pidas un servicio, aquí verás cómo avanza.</p>
+              <Link
+                :href="route('servicios.index')"
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-principal hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow-md transition active:scale-95"
+              >
+                Explorar servicios
+              </Link>
+            </div>
+          </section>
+        </template>
+
+        <!-- Volver a contratar -->
+        <section v-if="recontratar.length" class="space-y-3">
+          <h2 class="text-lg font-extrabold text-principal tracking-tight">Volver a contratar</h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div
+              v-for="s in recontratar"
+              :key="s.id"
+              class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm px-4 py-3 flex items-center gap-3"
+            >
+              <AvatarUsuario :nombre="nombrePrestador(s)" :url="fotoPrestador(s)" clase="w-10 h-10 text-xs" />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-extrabold text-principal truncate">{{ s.titulo }}</p>
+                <p class="text-xs text-gris-medio truncate">Con {{ nombrePrestador(s) }}</p>
+              </div>
+              <span class="shrink-0 text-xs font-extrabold text-principal bg-acento/20 border border-acento/50 px-2.5 py-0.5 rounded-full">
+                ${{ precioDe(s) }}
+              </span>
+              <button
+                type="button"
+                @click="servicioASolicitar = s"
+                class="shrink-0 px-3.5 py-2 text-xs font-bold rounded-xl border-2 bg-sky-50 text-principal border-sky-200 hover:bg-sky-100 hover:border-sky-300 transition-all duration-200 active:scale-95"
+              >
+                Pedir de nuevo
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cómo funciona (cliente nuevo) -->
+        <section v-else-if="clienteNuevo" class="space-y-3">
+          <h2 class="text-lg font-extrabold text-principal tracking-tight">Cómo funciona</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm p-4">
+              <span class="w-7 h-7 rounded-full bg-principal text-acento text-sm font-extrabold flex items-center justify-center">1</span>
+              <p class="text-sm font-extrabold text-principal mt-2">Elige un servicio</p>
+              <p class="text-xs text-gris-medio mt-0.5">Busca por categoría o cerca de ti.</p>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm p-4">
+              <span class="w-7 h-7 rounded-full bg-principal text-acento text-sm font-extrabold flex items-center justify-center">2</span>
+              <p class="text-sm font-extrabold text-principal mt-2">Solicítalo</p>
+              <p class="text-xs text-gris-medio mt-0.5">Indica dónde y cuándo lo necesitas.</p>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm p-4">
+              <span class="w-7 h-7 rounded-full bg-principal text-acento text-sm font-extrabold flex items-center justify-center">3</span>
+              <p class="text-sm font-extrabold text-principal mt-2">Paga y confirma</p>
+              <p class="text-xs text-gris-medio mt-0.5">El pago queda retenido hasta que apruebes.</p>
+            </div>
           </div>
         </section>
       </div>

@@ -14,8 +14,9 @@ use Inertia\Response;
 use Throwable;
 
 /**
- * Inicio: el prestador administra sus servicios; el cliente explora y contrata desde aquí mismo.
- * Los pedidos viven en su propia pestaña (PedidoController::index); aquí solo va un resumen.
+ * Inicio: el prestador administra sus servicios; el cliente ve un panel con lo que necesita su
+ * atención, sus pedidos en curso y los servicios que ya contrató. Los pedidos completos viven en
+ * su propia pestaña (PedidoController::index); aquí solo va un resumen.
  */
 class DashboardController extends Controller
 {
@@ -23,19 +24,35 @@ class DashboardController extends Controller
     private const MAX_CATALOGO = 100;
     private const MAX_NOTIFICACIONES = 20;
 
+    /** Tarjetas de pedidos que muestra el Inicio del cliente (el detalle completo está en "Pedidos"). */
+    private const MAX_PEDIDOS_INICIO = 4;
+
+    /** Servicios ya contratados que se ofrecen para "Pedir de nuevo". */
+    private const MAX_CONTRATADOS = 6;
+
+    /** Relaciones de cada pedido del cliente (las mismas que usa la pestaña "Pedidos"). */
+    private const RELACIONES_PEDIDO = [
+        'servicio.categoria:id,nombre',
+        'servicio.perfilPrestador:id,user_id',
+        'servicio.perfilPrestador.user:id,nombre,foto_path',
+    ];
+
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
 
         // Valores por defecto: si algo falla, el dashboard igual se renderiza vacío.
         $datos = [
-            'esPrestador'       => false,
-            'perfil'            => null,
-            'servicios'         => [],
-            'categorias'        => [],
-            'todosLosServicios' => [],
-            'notificaciones'    => [],
-            'resumenPedidos'    => [
+            'esPrestador'          => false,
+            'perfil'               => null,
+            'servicios'            => [],
+            'categorias'           => [],
+            'todosLosServicios'    => [],
+            'notificaciones'       => [],
+            'pedidosPorAtender'    => [], // cliente: le toca pagar o confirmar
+            'pedidosEnCurso'       => [], // cliente: en marcha, esperando a otros
+            'serviciosContratados' => [], // cliente: IDs de servicios ya terminados (para "Pedir de nuevo")
+            'resumenPedidos'       => [
                 'porAtender'  => 0, // esperan una acción de esta persona
                 'activos'     => 0, // en marcha (cliente) / en curso (prestador)
                 'completados' => 0,
@@ -78,10 +95,35 @@ class DashboardController extends Controller
                         ->sum(fn ($e) => $porEstado[$e] ?? 0),
                     'completados' => (int) collect([Pedido::COMPLETADO, Pedido::CONFIRMADO])->sum(fn ($e) => $porEstado[$e] ?? 0),
                 ];
+
+                // Panel del cliente: lo que le toca a él, lo que está en marcha y lo que ya contrató.
+                $datos['pedidosPorAtender'] = Pedido::where('cliente_id', $user->id)
+                    ->whereIn('estado', ResumenPedidos::estadosPorAtenderCliente())
+                    ->with(self::RELACIONES_PEDIDO)
+                    ->latest()
+                    ->limit(self::MAX_PEDIDOS_INICIO)
+                    ->get();
+
+                $datos['pedidosEnCurso'] = Pedido::where('cliente_id', $user->id)
+                    ->whereIn('estado', [Pedido::PENDIENTE, Pedido::PAGADO, Pedido::EN_PROGRESO, Pedido::EN_DISPUTA])
+                    ->with(self::RELACIONES_PEDIDO)
+                    ->latest()
+                    ->limit(self::MAX_PEDIDOS_INICIO)
+                    ->get();
+
+                $datos['serviciosContratados'] = Pedido::where('cliente_id', $user->id)
+                    ->whereIn('estado', [Pedido::COMPLETADO, Pedido::CONFIRMADO])
+                    ->latest()
+                    ->limit(50)
+                    ->pluck('servicio_id')
+                    ->unique()
+                    ->take(self::MAX_CONTRATADOS)
+                    ->values();
             }
 
-            // Catálogo para contratar desde el inicio: solo servicios activos de prestadores
-            // verificados y sin baneo (RF-08), sin los del propio usuario.
+            // Catálogo: solo servicios activos de prestadores verificados y sin baneo (RF-08),
+            // sin los del propio usuario. En el Inicio ya no se muestra completo; se usa para
+            // "Pedir de nuevo" y para la copia sin conexión.
             $datos['todosLosServicios'] = Servicio::with([
                 'categoria:id,nombre',
                 'perfilPrestador:id,user_id',
