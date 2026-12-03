@@ -91,13 +91,19 @@ const desde = computed(() => (props.prestador.miembro_desde ? props.prestador.mi
 
         <!-- ============ PORTAFOLIO ============ -->
         <section v-if="galeria.length" class="space-y-4">
-          <h2 class="text-lg font-extrabold text-principal tracking-tight">Trabajos realizados</h2>
+          <h2 class="flex items-baseline gap-2 text-lg font-extrabold text-principal tracking-tight">
+            Trabajos realizados
+            <span class="text-sm font-semibold text-gris-medio">· {{ galeria.length }} {{ galeria.length === 1 ? 'foto' : 'fotos' }}</span>
+          </h2>
           <GaleriaFotos :fotos="galeria" />
         </section>
 
         <!-- ============ SERVICIOS ============ -->
         <section class="space-y-4">
-          <h2 class="text-lg font-extrabold text-principal tracking-tight">Servicios</h2>
+          <h2 class="flex items-baseline gap-2 text-lg font-extrabold text-principal tracking-tight">
+            Servicios
+            <span v-if="servicios.length" class="text-sm font-semibold text-gris-medio">· {{ servicios.length }}</span>
+          </h2>
 
           <div v-if="!servicios.length" class="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center">
             <div class="w-11 h-11 rounded-xl bg-niebla text-principal flex items-center justify-center mx-auto mb-3">
@@ -106,24 +112,42 @@ const desde = computed(() => (props.prestador.miembro_desde ? props.prestador.mi
             <p class="text-sm text-gris-medio">Este prestador no tiene servicios publicados por ahora.</p>
           </div>
 
-          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <article
               v-for="s in servicios"
               :key="s.id"
-              class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-md overflow-hidden flex flex-col hover:shadow-2xl hover:border-principal/40 hover:-translate-y-1.5 transition-all duration-300"
+              class="group bg-white rounded-3xl border-2 border-slate-200/90 shadow-md overflow-hidden flex flex-col hover:shadow-2xl hover:border-principal/40 hover:-translate-y-1.5 transition-all duration-300"
             >
-              <div v-if="s.portada" class="aspect-[16/9] bg-niebla">
-                <img :src="s.portada" :alt="s.titulo" loading="lazy" class="w-full h-full object-cover" />
-              </div>
-              <div class="p-5 space-y-2 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-principal bg-niebla px-3 py-1 rounded-full truncate">{{ s.categoria || 'General' }}</span>
-                  <span v-if="s.precio_base !== null" class="shrink-0 text-xs font-extrabold text-principal bg-acento/20 border border-acento/50 px-3 py-1 rounded-full">${{ s.precio_base }}</span>
+              <!-- Foto de proporción fija: todas las tarjetas quedan parejas -->
+              <div class="relative aspect-[4/3] bg-niebla overflow-hidden">
+                <img
+                  v-if="s.portada"
+                  :src="s.portada"
+                  :alt="s.titulo"
+                  loading="lazy"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center text-principal/30" aria-hidden="true">
+                  <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                 </div>
-                <h3 class="font-extrabold text-lg text-principal tracking-tight">{{ s.titulo }}</h3>
-                <p class="text-sm text-gris-medio leading-relaxed line-clamp-3">{{ s.descripcion }}</p>
+
+                <span class="absolute left-3 top-3 max-w-[70%] truncate text-[11px] font-bold uppercase tracking-wider text-principal bg-niebla px-3 py-1 rounded-full shadow-sm">
+                  {{ s.categoria || 'General' }}
+                </span>
+                <span
+                  v-if="s.precio_base !== null"
+                  class="absolute right-3 bottom-3 text-sm font-extrabold text-principal bg-acento px-3.5 py-1 rounded-full shadow-md"
+                >
+                  ${{ s.precio_base }}
+                </span>
               </div>
-              <div class="px-5 py-3 bg-niebla/40 border-t border-slate-200">
+
+              <div class="p-4 space-y-1.5 flex-1">
+                <h3 class="font-extrabold text-base text-principal tracking-tight">{{ s.titulo }}</h3>
+                <p v-if="s.descripcion" class="text-sm text-gris-medio leading-relaxed line-clamp-2">{{ s.descripcion }}</p>
+              </div>
+
+              <div class="px-4 py-3 bg-niebla/40 border-t border-slate-200">
                 <Link
                   :href="estaAutenticado ? route('dashboard') : route('login')"
                   class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-xl shadow-md transition-all duration-200 active:scale-95"
