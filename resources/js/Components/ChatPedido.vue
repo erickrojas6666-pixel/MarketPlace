@@ -1,7 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import axios from 'axios'
-import Modal from '@/Components/Modal.vue'
 import { accionesPendientes, alSincronizar, encolar, mostrarAviso } from '@/offline/sync'
 import { chatAbierto, noLeidos, quitarNoLeidos, refrescarNoLeidos } from '@/composables/useChat'
 
@@ -17,6 +16,9 @@ import { chatAbierto, noLeidos, quitarNoLeidos, refrescarNoLeidos } from '@/comp
  *   con la MISMA Idempotency-Key, así el servidor nunca duplica el mensaje (PWA-06).
  * - Privacidad: los mensajes no se guardan en el dispositivo. Solo la cola de envío, que se
  *   borra al cerrar sesión (ver offline/sync.js).
+ *
+ * Diseño: en computadora es un panel fijo a la derecha (la página se recorre a la izquierda);
+ * en celular ocupa toda la pantalla. Solo cambió el aspecto, no la lógica.
  */
 const props = defineProps({
   pedidoId: { type: Number, required: true },
@@ -43,10 +45,43 @@ const enviando = ref([]) // { uuid, contenido }: en camino ahora mismo
 const enCola = ref([]) // acciones de la cola offline de ESTE pedido
 const sinRed = ref(typeof navigator !== 'undefined' ? !navigator.onLine : false)
 const lista = ref(null)
+const campo = ref(null)
+
+// --- Solo diseño ---
+const emojisAbiertos = ref(false)
+const avion = ref(false) // anima el avión al enviar
+const lejos = ref(false) // el usuario subió: se muestra la flecha para bajar
+const animados = reactive(new Set()) // ids de mensajes recibidos que entran con animación
+
+const EMOJIS = [
+  '😀', '😄', '😁', '😂', '🤣', '😊', '😍', '😘',
+  '😉', '😎', '🤔', '😅', '😢', '😭', '😮', '😡',
+  '👍', '👎', '👌', '🙏', '👏', '🙌', '🤝', '💪',
+  '🔧', '🔨', '💡', '⚡', '🚿', '🔑', '🏠', '🛠️',
+  '📍', '📷', '⏰', '📅', '✅', '❌', '❤️', '🎉',
+]
+
+const I = {
+  atras: 'M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18',
+  cerrar: 'M6 18L18 6M6 6l12 12',
+  avion: 'M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5',
+  carita:
+    'M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z',
+  check: 'M4.5 12.75l6 6 9-13.5',
+  dobleCheck: 'M1.5 12.5l4.5 4.5L15 7M8.5 14.5l2.5 2.5L21.5 7',
+  reloj: 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z',
+  abajo: 'M19.5 8.25l-7.5 7.5-7.5-7.5',
+  mensaje: 'M8 10h8M8 14h5m-9 6l2.6-3H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z',
+}
 
 const sinLeer = computed(() => noLeidos[props.pedidoId] ?? 0)
 const ultimoId = computed(() => (mensajes.value.length ? mensajes.value[mensajes.value.length - 1].id : 0))
 const restantes = computed(() => maximo.value - texto.value.length)
+
+const inicialesContraparte = computed(() => {
+  const partes = String(props.contraparte || '?').trim().split(/\s+/)
+  return ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase() || '?'
+})
 
 /** Mensajes que aún no confirmó el servidor, en el orden en que se escribieron. */
 const pendientes = computed(() => [
@@ -57,14 +92,35 @@ const pendientes = computed(() => [
 // Aviso suave (no bloquea): evitar pasar teléfonos o correos antes de tiempo.
 const pareceContacto = computed(() => /(\+?\d[\d\s().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.-]+)/.test(texto.value))
 
-const marca = (iso) => {
+const hora = (iso) => {
   if (!iso) return ''
-  const f = new Date(iso)
-  const hora = f.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
-  return f.toDateString() === new Date().toDateString()
-    ? hora
-    : `${f.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })} ${hora}`
+  return new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
 }
+
+const etiquetaDia = (iso) => {
+  const f = new Date(iso)
+  const hoy = new Date()
+  const ayer = new Date()
+  ayer.setDate(hoy.getDate() - 1)
+  if (f.toDateString() === hoy.toDateString()) return 'Hoy'
+  if (f.toDateString() === ayer.toDateString()) return 'Ayer'
+  return f.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** Mensajes con un separador de día (Hoy, Ayer, fecha) cada vez que cambia el día. */
+const conversacion = computed(() => {
+  const salida = []
+  let ultimo = ''
+  for (const m of mensajes.value) {
+    const dia = m.created_at ? new Date(m.created_at).toDateString() : ''
+    if (dia && dia !== ultimo) {
+      salida.push({ tipo: 'dia', clave: 'd-' + dia, texto: etiquetaDia(m.created_at) })
+      ultimo = dia
+    }
+    salida.push({ tipo: 'msg', clave: 'm-' + m.id, m })
+  }
+  return salida
+})
 
 const visto = (m) => m.mio && (m.leido || (leidosHasta.value !== null && m.id <= leidosHasta.value))
 
@@ -80,12 +136,78 @@ const irAlFinal = async () => {
   if (lista.value) lista.value.scrollTop = lista.value.scrollHeight
 }
 
+const alDesplazar = () => {
+  lejos.value = !estaAlFinal()
+}
+
+const bajar = () => {
+  lista.value?.scrollTo({ top: lista.value.scrollHeight, behavior: 'smooth' })
+}
+
+// --- Escribir (solo diseño) ---------------------------------------------------------
+
+const ajustarAltura = () => {
+  const el = campo.value
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = Math.min(el.scrollHeight, 96) + 'px'
+}
+
+watch(texto, () => nextTick(ajustarAltura))
+
+const insertarEmoji = (emoji) => {
+  if (texto.value.length + emoji.length > maximo.value) return
+  const el = campo.value
+  if (el && typeof el.selectionStart === 'number') {
+    const ini = el.selectionStart
+    const fin = el.selectionEnd
+    texto.value = texto.value.slice(0, ini) + emoji + texto.value.slice(fin)
+    nextTick(() => {
+      el.selectionStart = el.selectionEnd = ini + emoji.length
+    })
+  } else {
+    texto.value += emoji
+  }
+}
+
+let temporizadorVuelo = null
+const volar = () => {
+  avion.value = true
+  clearTimeout(temporizadorVuelo)
+  temporizadorVuelo = setTimeout(() => (avion.value = false), 450)
+}
+
+// --- Página: en computadora se recorre para dejar sitio al panel -------------------------
+
+const marcarPagina = (abre) => {
+  const cuenta = Math.max(0, Number(document.body.dataset.cpAbiertos || 0) + (abre ? 1 : -1))
+  document.body.dataset.cpAbiertos = String(cuenta)
+  document.body.classList.toggle('cp-abierto', cuenta > 0)
+}
+
+watch(abierto, marcarPagina)
+
+// Si se abre el chat de otro pedido, este se cierra: solo hay un panel a la vez.
+watch(chatAbierto, (id) => {
+  if (abierto.value && id != null && id !== props.pedidoId) cerrar()
+})
+
+const alTeclear = (e) => {
+  if (e.key !== 'Escape' || !abierto.value) return
+  if (emojisAbiertos.value) {
+    emojisAbiertos.value = false
+    return
+  }
+  cerrar()
+}
+
 // --- Carga y consultas ---------------------------------------------------------------
 
 const agregar = (nuevos) => {
   const ya = new Set(mensajes.value.map((m) => m.id))
   const reales = nuevos.filter((m) => !ya.has(m.id))
   if (!reales.length) return false
+  if (cargado.value) reales.forEach((m) => { if (!m.mio) animados.add(m.id) })
   mensajes.value = [...mensajes.value, ...reales]
   return true
 }
@@ -225,6 +347,9 @@ const abrir = async () => {
   cargado.value = false
   mensajes.value = []
   cargando.value = true
+  emojisAbiertos.value = false
+  lejos.value = false
+  animados.clear()
 
   await cargarPendientes()
 
@@ -239,6 +364,10 @@ const abrir = async () => {
     cargando.value = false
   }
 
+  // En computadora el cursor queda listo para escribir; en celular no, para no abrir el teclado solo.
+  await nextTick()
+  if (window.matchMedia('(min-width: 1024px)').matches) campo.value?.focus()
+
   fallos = 0
   quietos = 0
   activo = true
@@ -249,6 +378,7 @@ const abrir = async () => {
 
 const cerrar = () => {
   abierto.value = false
+  emojisAbiertos.value = false
   detener()
   refrescarNoLeidos()
 }
@@ -285,6 +415,8 @@ const enviar = async () => {
   const contenido = texto.value.trim()
   if (!contenido || contenido.length > maximo.value || !puedeEscribir.value) return
 
+  volar()
+  emojisAbiertos.value = false
   texto.value = ''
   error.value = ''
 
@@ -325,6 +457,7 @@ const enviar = async () => {
 onMounted(() => {
   window.addEventListener('online', cambioDeRed)
   window.addEventListener('offline', cambioDeRed)
+  window.addEventListener('keydown', alTeclear)
   navigator.serviceWorker?.addEventListener('message', alAvisoDelSW)
 
   // Cuando la cola envía algo, se actualiza la conversación (si está abierta) y los pendientes.
@@ -341,8 +474,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   montado = false
   detener()
+  clearTimeout(temporizadorVuelo)
+  if (abierto.value) marcarPagina(false)
   window.removeEventListener('online', cambioDeRed)
   window.removeEventListener('offline', cambioDeRed)
+  window.removeEventListener('keydown', alTeclear)
   navigator.serviceWorker?.removeEventListener('message', alAvisoDelSW)
 })
 </script>
@@ -355,7 +491,7 @@ onBeforeUnmount(() => {
     :aria-label="sinLeer > 0 ? `Mensajes del pedido ${pedidoId}, ${sinLeer} sin leer` : `Mensajes del pedido ${pedidoId}`"
   >
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6l2.6-3H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z" />
+      <path stroke-linecap="round" stroke-linejoin="round" :d="I.mensaje" />
     </svg>
     Mensajes
     <span
@@ -366,98 +502,339 @@ onBeforeUnmount(() => {
     </span>
   </button>
 
-  <Modal :show="abierto" max-width="lg" @close="cerrar">
-    <div class="flex flex-col">
-      <!-- Encabezado -->
-      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200">
-        <div class="min-w-0">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-gris-medio">Pedido #{{ pedidoId }}</p>
-          <h2 class="text-base font-extrabold text-principal truncate">{{ contraparte || 'Conversación' }}</h2>
-        </div>
-        <button type="button" @click="cerrar" class="p-2 rounded-lg text-gris-medio hover:bg-slate-100" aria-label="Cerrar conversación">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <p v-if="sinRed" class="px-5 py-2 text-xs font-semibold bg-amber-50 text-amber-900 border-b border-amber-200" role="status">
-        Sin conexión. Lo que escribas se enviará cuando vuelva la red.
-      </p>
-      <p v-else-if="cargado && !pushActivo" class="px-5 py-2 text-[11px] text-gris-medio bg-niebla/60 border-b border-slate-200">
-        Los mensajes nuevos pueden tardar unos segundos. Activa las notificaciones para recibirlos al instante.
-      </p>
-
-      <!-- Mensajes -->
-      <div ref="lista" class="h-[50vh] overflow-y-auto px-4 py-4 space-y-2 bg-niebla/40" role="log" aria-live="polite" aria-label="Mensajes">
-        <p v-if="cargando" class="text-center text-xs text-gris-medio py-6">Cargando conversación…</p>
-
-        <p v-else-if="!mensajes.length && !pendientes.length && !error" class="text-center text-xs text-gris-medio py-10">
-          Todavía no hay mensajes. Escribe el primero para coordinar el servicio.
-        </p>
-
-        <div v-for="m in mensajes" :key="m.id" class="flex" :class="m.mio ? 'justify-end' : 'justify-start'">
-          <div
-            class="max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-sm"
-            :class="m.mio ? 'bg-principal text-white rounded-br-md' : 'bg-white text-grafito border border-slate-200 rounded-bl-md'"
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition-transform duration-300 ease-out"
+      enter-from-class="translate-x-full"
+      enter-to-class="translate-x-0"
+      leave-active-class="transition-transform duration-200 ease-in"
+      leave-from-class="translate-x-0"
+      leave-to-class="translate-x-full"
+    >
+      <section
+        v-if="abierto"
+        class="fixed inset-0 lg:left-auto lg:w-[400px] z-[60] flex flex-col bg-white lg:border-l-2 lg:border-slate-200 lg:shadow-2xl"
+        role="complementary"
+        :aria-label="`Conversación del pedido ${pedidoId}`"
+      >
+        <!-- Encabezado -->
+        <header
+          class="flex items-center gap-3 px-3 pb-3 bg-principal text-white shrink-0"
+          style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+        >
+          <button
+            type="button"
+            @click="cerrar"
+            class="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-white/10 active:scale-90 transition"
+            aria-label="Volver a mis pedidos"
           >
-            <p class="whitespace-pre-wrap break-words">{{ m.contenido }}</p>
-            <p class="mt-0.5 text-[10px] text-right" :class="m.mio ? 'text-white/70' : 'text-gris-medio'">
-              {{ marca(m.created_at) }}<template v-if="visto(m)"> · Visto</template>
-            </p>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="I.atras" />
+            </svg>
+          </button>
+
+          <div class="w-10 h-10 shrink-0 rounded-full bg-acento text-principal font-extrabold text-sm flex items-center justify-center">
+            {{ inicialesContraparte }}
           </div>
-        </div>
 
-        <!-- Aún sin confirmar por el servidor -->
-        <div v-for="p in pendientes" :key="p.clave" class="flex justify-end">
-          <div class="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 text-sm bg-principal/60 text-white">
-            <p class="whitespace-pre-wrap break-words">{{ p.contenido }}</p>
-            <p class="mt-0.5 text-[10px] text-right text-white/80">
-              {{ p.enCola ? 'Pendiente de enviar (sin conexión)' : 'Enviando…' }}
-            </p>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm font-extrabold truncate leading-tight">{{ contraparte || 'Conversación' }}</h2>
+            <p class="text-[11px] text-white/70">Pedido #{{ pedidoId }}</p>
           </div>
-        </div>
-      </div>
 
-      <!-- Escribir -->
-      <div class="px-4 py-3 border-t border-slate-200 space-y-2">
-        <p v-if="error" class="text-xs font-semibold text-red-600" role="alert">{{ error }}</p>
+          <button
+            type="button"
+            @click="cerrar"
+            class="hidden lg:flex p-2 rounded-full hover:bg-white/10 active:scale-90 transition"
+            aria-label="Cerrar conversación"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="I.cerrar" />
+            </svg>
+          </button>
+        </header>
 
-        <p v-if="!puedeEscribir" class="text-xs text-gris-medio text-center py-2">
-          Esta conversación está cerrada: el pedido ya terminó. Puedes releer lo que se dijeron.
+        <p v-if="sinRed" class="px-4 py-2 text-xs font-semibold bg-amber-50 text-amber-900 border-b border-amber-200 shrink-0" role="status">
+          Sin conexión. Lo que escribas se enviará cuando vuelva la red.
+        </p>
+        <p v-else-if="cargado && !pushActivo" class="px-4 py-1.5 text-[11px] text-gris-medio bg-white border-b border-slate-200 shrink-0">
+          Los mensajes nuevos pueden tardar unos segundos. Activa las notificaciones para recibirlos al instante.
         </p>
 
-        <template v-else>
-          <p v-if="pareceContacto" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
-            Por tu seguridad, mantén la conversación y el pago dentro de OficiosYa. Evita compartir teléfonos o correos.
-          </p>
+        <!-- Mensajes -->
+        <div class="relative flex-1 min-h-0 flex flex-col bg-niebla/60">
+          <div
+            ref="lista"
+            @scroll.passive="alDesplazar"
+            class="flex-1 overflow-y-auto px-3 py-3 space-y-1.5"
+            role="log"
+            aria-live="polite"
+            aria-label="Mensajes"
+          >
+            <p v-if="cargando" class="text-center text-xs text-gris-medio py-6">Cargando conversación…</p>
 
-          <div class="flex items-end gap-2">
-            <label for="texto-chat" class="sr-only">Escribe un mensaje</label>
-            <textarea
-              id="texto-chat"
-              v-model="texto"
-              rows="2"
-              :maxlength="maximo"
-              class="flex-1 resize-none rounded-xl border-2 border-slate-200 focus:border-principal focus:ring-principal text-sm"
-              placeholder="Escribe un mensaje…"
-              @keydown.enter.exact.prevent="enviar"
-            ></textarea>
-            <button
-              type="button"
-              :disabled="!texto.trim()"
-              @click="enviar"
-              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-principal text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Enviar
-            </button>
+            <p v-else-if="!mensajes.length && !pendientes.length && !error" class="text-center text-xs text-gris-medio py-10 px-6">
+              Todavía no hay mensajes. Escribe el primero para coordinar el servicio.
+            </p>
+
+            <template v-for="it in conversacion" :key="it.clave">
+              <div v-if="it.tipo === 'dia'" class="flex justify-center py-1.5">
+                <span class="text-[11px] font-semibold text-gris-medio bg-white border border-slate-200 rounded-full px-3 py-0.5 shadow-sm">
+                  {{ it.texto }}
+                </span>
+              </div>
+
+              <div v-else class="flex" :class="it.m.mio ? 'justify-end' : 'justify-start'">
+                <div
+                  class="max-w-[82%] rounded-2xl px-3 pt-1.5 pb-1 text-sm shadow-sm"
+                  :class="[
+                    it.m.mio
+                      ? 'bg-principal text-white rounded-br-[4px] cp-der'
+                      : 'bg-white text-grafito rounded-bl-[4px] cp-izq',
+                    animados.has(it.m.id) ? 'cp-burbuja' : '',
+                  ]"
+                >
+                  <p class="whitespace-pre-wrap break-words">{{ it.m.contenido }}</p>
+                  <p class="mt-0.5 flex items-center justify-end gap-1 text-[10px]" :class="it.m.mio ? 'text-white/70' : 'text-gris-medio'">
+                    {{ hora(it.m.created_at) }}
+                    <template v-if="it.m.mio">
+                      <svg
+                        v-if="visto(it.m)"
+                        class="w-4 h-4 text-sky-300"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        viewBox="0 0 24 24" aria-hidden="true"
+                      >
+                        <path :d="I.dobleCheck" />
+                      </svg>
+                      <svg
+                        v-else
+                        class="w-3.5 h-3.5"
+                        fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                        viewBox="0 0 24 24" aria-hidden="true"
+                      >
+                        <path :d="I.check" />
+                      </svg>
+                      <span class="sr-only">{{ visto(it.m) ? 'Visto' : 'Enviado' }}</span>
+                    </template>
+                  </p>
+                </div>
+              </div>
+            </template>
+
+            <!-- Aún sin confirmar por el servidor -->
+            <div v-for="p in pendientes" :key="p.clave" class="flex justify-end">
+              <div class="max-w-[82%] rounded-2xl rounded-br-[4px] px-3 pt-1.5 pb-1 text-sm bg-principal/60 text-white cp-burbuja cp-der">
+                <p class="whitespace-pre-wrap break-words">{{ p.contenido }}</p>
+                <p class="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-white/80">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" :d="I.reloj" />
+                  </svg>
+                  {{ p.enCola ? 'Pendiente de enviar (sin conexión)' : 'Enviando…' }}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <p class="text-[11px] text-gris-medio text-right" :class="{ 'text-red-600 font-bold': restantes < 50 }">
-            {{ restantes }} caracteres restantes · Enter envía, Mayús+Enter salta de línea
+          <!-- Bajar al último mensaje -->
+          <Transition
+            enter-active-class="transition duration-200 ease-out"
+            enter-from-class="opacity-0 translate-y-2"
+            leave-active-class="transition duration-150 ease-in"
+            leave-to-class="opacity-0 translate-y-2"
+          >
+            <button
+              v-if="lejos"
+              type="button"
+              @click="bajar"
+              class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white border-2 border-slate-200 shadow-lg text-principal flex items-center justify-center hover:bg-niebla active:scale-90 transition"
+              aria-label="Ir al último mensaje"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="I.abajo" />
+              </svg>
+            </button>
+          </Transition>
+        </div>
+
+        <!-- Escribir -->
+        <div
+          class="relative shrink-0 border-t border-slate-200 bg-white px-3 pt-2"
+          style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom))"
+        >
+          <p v-if="error" class="mb-1.5 text-xs font-semibold text-red-600" role="alert">{{ error }}</p>
+
+          <p v-if="!puedeEscribir" class="text-xs text-gris-medio text-center py-2">
+            Esta conversación está cerrada: el pedido ya terminó. Puedes releer lo que se dijeron.
           </p>
-        </template>
-      </div>
-    </div>
-  </Modal>
+
+          <template v-else>
+            <p v-if="pareceContacto" class="mb-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+              Por tu seguridad, mantén la conversación y el pago dentro de OficiosYa. Evita compartir teléfonos o correos.
+            </p>
+
+            <p
+              v-if="restantes < 100"
+              class="mb-1 text-[11px] text-right"
+              :class="restantes < 50 ? 'text-red-600 font-bold' : 'text-gris-medio'"
+            >
+              {{ restantes }} caracteres restantes
+            </p>
+
+            <!-- Emojis -->
+            <div
+              v-if="emojisAbiertos"
+              class="cp-emojis absolute left-3 bottom-full mb-2 w-[19rem] max-w-[calc(100%-1.5rem)] grid grid-cols-8 gap-0.5 p-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl z-10"
+            >
+              <button
+                v-for="e in EMOJIS"
+                :key="e"
+                type="button"
+                @click="insertarEmoji(e)"
+                class="text-xl leading-none p-1.5 rounded-lg hover:bg-niebla active:scale-90 transition"
+              >
+                {{ e }}
+              </button>
+            </div>
+
+            <div class="flex items-end gap-2">
+              <div class="flex-1 flex items-end gap-1 bg-slate-100 rounded-3xl px-2 py-1 focus-within:ring-2 focus-within:ring-principal/30">
+                <button
+                  type="button"
+                  @click="emojisAbiertos = !emojisAbiertos"
+                  class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-gris-medio hover:text-principal hover:bg-white/70 active:scale-90 transition"
+                  :class="emojisAbiertos ? 'text-principal bg-white' : ''"
+                  :aria-expanded="emojisAbiertos"
+                  aria-label="Emojis"
+                >
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" :d="I.carita" />
+                  </svg>
+                </button>
+
+                <label for="texto-chat" class="sr-only">Escribe un mensaje</label>
+                <textarea
+                  id="texto-chat"
+                  ref="campo"
+                  v-model="texto"
+                  rows="1"
+                  :maxlength="maximo"
+                  class="flex-1 min-w-0 resize-none bg-transparent border-0 shadow-none focus:ring-0 focus:outline-none text-sm py-2 px-1 max-h-24 placeholder:text-slate-400"
+                  placeholder="Escribe un mensaje"
+                  @keydown.enter.exact.prevent="enviar"
+                ></textarea>
+              </div>
+
+              <button
+                type="button"
+                :disabled="!texto.trim()"
+                @click="enviar"
+                class="shrink-0 w-11 h-11 rounded-full text-white flex items-center justify-center transition-all duration-200 disabled:cursor-not-allowed"
+                :class="texto.trim() ? 'bg-principal hover:bg-slate-800 active:scale-90 shadow-md' : 'bg-slate-300'"
+                aria-label="Enviar mensaje"
+              >
+                <svg
+                  class="w-5 h-5"
+                  :class="avion ? 'cp-vuelo' : ''"
+                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  viewBox="0 0 24 24" aria-hidden="true"
+                >
+                  <path :d="I.avion" />
+                </svg>
+              </button>
+            </div>
+          </template>
+        </div>
+      </section>
+    </Transition>
+  </Teleport>
 </template>
+
+<style>
+/*
+ * Chat como panel fijo. En computadora la página se recorre a la izquierda para dejarle sitio;
+ * en celular el chat ocupa toda la pantalla y se bloquea el desplazamiento de la página.
+ */
+body {
+  transition: padding-right 0.3s ease;
+}
+
+@media (min-width: 1024px) {
+  body.cp-abierto {
+    padding-right: 400px;
+  }
+}
+
+@media (max-width: 1023px) {
+  body.cp-abierto {
+    overflow: hidden;
+  }
+}
+
+.cp-der {
+  transform-origin: bottom right;
+}
+
+.cp-izq {
+  transform-origin: bottom left;
+}
+
+@keyframes cp-burbuja {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cp-burbuja {
+  animation: cp-burbuja 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes cp-vuelo {
+  0% {
+    transform: translate(0, 0);
+  }
+  49% {
+    transform: translate(1.25rem, -1.25rem);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-1.25rem, 1.25rem);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.cp-vuelo {
+  animation: cp-vuelo 0.45s ease;
+}
+
+@keyframes cp-subir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cp-emojis {
+  animation: cp-subir 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-burbuja,
+  .cp-vuelo,
+  .cp-emojis {
+    animation: none;
+  }
+}
+</style>
