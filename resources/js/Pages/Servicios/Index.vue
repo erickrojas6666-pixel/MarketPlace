@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed, nextTick } from 'vue'
+import { ref, reactive, watch, computed, nextTick } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import AvatarUsuario from '@/Components/AvatarUsuario.vue'
@@ -218,6 +218,39 @@ const iconoDe = (categoria) => {
   if (clave.includes('plomer')) return iconosCategoria.plomeria
   return [iconos.etiqueta]
 }
+
+/* ---------- Portada del servicio: foto o relleno ---------- */
+// Color de fondo del relleno según la categoría (los mismos colores de "Mis servicios" del prestador).
+const fondoPortada = (categoria) => {
+  const clave = String(categoria?.nombre || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+  if (clave.includes('jardin')) return 'bg-gradient-to-br from-green-700 to-green-500'
+  if (clave.includes('plomer')) return 'bg-gradient-to-br from-sky-700 to-sky-500'
+  if (clave.includes('cerraj')) return 'bg-gradient-to-br from-slate-700 to-slate-500'
+  if (clave.includes('pintur')) return 'bg-gradient-to-br from-orange-600 to-amber-500'
+  return 'bg-gradient-to-br from-principal to-[#1d4a8a]'
+}
+
+// Si una foto no carga: primero se prueba con la versión grande y, si tampoco, se usa el relleno.
+const estadoFoto = reactive({}) // id del servicio -> 'original' | 'fallo'
+
+const fuenteFoto = (servicio) => {
+  const foto = servicio.fotos[0]
+  return estadoFoto[servicio.id] === 'original'
+    ? foto.url || foto.url_miniatura
+    : foto.url_miniatura || foto.url
+}
+
+const alFallarFoto = (servicio) => {
+  const foto = servicio.fotos[0]
+  const hayOtra = foto.url && foto.url !== foto.url_miniatura
+  estadoFoto[servicio.id] = estadoFoto[servicio.id] !== 'original' && hayOtra ? 'original' : 'fallo'
+}
+
+const tienePortada = (servicio) => servicio.fotos?.length > 0 && estadoFoto[servicio.id] !== 'fallo'
 </script>
 
 <template>
@@ -478,16 +511,17 @@ const iconoDe = (categoria) => {
             >
               <!-- Portada: primera foto del portafolio; lleva al perfil público del prestador -->
               <Link
-                v-if="servicio.fotos?.length"
+                v-if="tienePortada(servicio)"
                 :href="route('prestadores.show', servicio.perfil_prestador.id)"
                 class="relative block aspect-[16/9] bg-niebla overflow-hidden"
                 :aria-label="`Ver trabajos de ${nombrePrestador(servicio)}`"
               >
                 <img
-                  :src="servicio.fotos[0].url_miniatura"
+                  :src="fuenteFoto(servicio)"
                   :alt="servicio.fotos[0].pie || servicio.titulo"
                   loading="lazy"
                   class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                  @error="alFallarFoto(servicio)"
                 />
                 <span
                   v-if="servicio.fotos.length > 1"
@@ -496,6 +530,22 @@ const iconoDe = (categoria) => {
                   {{ servicio.fotos.length }} fotos
                 </span>
               </Link>
+
+              <!-- Sin foto (o la foto no cargó): relleno con el ícono de la categoría -->
+              <div
+                v-else
+                class="relative aspect-[16/9] overflow-hidden flex items-center justify-center"
+                :class="fondoPortada(servicio.categoria)"
+                role="img"
+                :aria-label="`${servicio.titulo}: sin foto`"
+              >
+                <span class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/10"></span>
+                <span class="absolute -bottom-10 -left-6 w-28 h-28 rounded-full bg-white/10"></span>
+                <svg class="relative w-14 h-14 text-white/90" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path v-for="(d, i) in iconoDe(servicio.categoria)" :key="i" stroke-linecap="round" stroke-linejoin="round" :d="d" />
+                </svg>
+                <span class="absolute bottom-2 right-3 text-[11px] font-semibold text-white/70">Sin foto aún</span>
+              </div>
 
               <div class="p-6 space-y-3">
                 <div class="flex justify-between items-center gap-2">
