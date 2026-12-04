@@ -108,6 +108,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:20,1')
         ->name('api.ubicacion');
 
+    // Geocodificación inversa: convierte las coordenadas del botón "Usar mi ubicación actual" en dirección
+    Route::post('/api/ubicacion-inversa', [UbicacionController::class, 'ubicacionInversa'])
+        ->middleware('throttle:20,1')
+        ->name('api.ubicacion.inversa');
+
+
     // Foto de perfil (cliente o prestador)
     Route::post('/perfil/foto', [FotoPerfilController::class, 'store'])
         ->middleware('throttle:10,1')
