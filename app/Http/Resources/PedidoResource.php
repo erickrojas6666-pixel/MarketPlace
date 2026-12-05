@@ -18,8 +18,13 @@ class PedidoResource extends JsonResource
         return [
             'id'     => $this->id,
             'estado' => $this->estado,
-            // Estados a los que ESTE usuario puede mover el pedido ahora mismo.
-            'acciones_permitidas' => TransicionesPedido::permitidas($this->estado, $actores),
+            // Estados a los que ESTE usuario puede mover el pedido ahora mismo. Entrar o salir
+            // de "en_disputa" no es una acción manual: se hace con POST /pedidos/{id}/disputa
+            // (cliente) o desde el panel de mediación.
+            'acciones_permitidas' => array_values(array_filter(
+                TransicionesPedido::permitidas($this->estado, $actores),
+                fn (string $destino) => ! CambiarEstadoPedido::involucraDisputa($this->estado, $destino),
+            )),
             'servicio' => $this->whenLoaded('servicio', fn () => [
                 'id'          => $this->servicio->id,
                 'titulo'      => $this->servicio->titulo,
@@ -32,6 +37,9 @@ class PedidoResource extends JsonResource
                 'nombre' => $this->servicio->perfilPrestador?->user?->nombre,
             ]),
             'direccion_servicio' => $this->direccion_servicio,
+            'comentarios'        => $this->comentarios,
+            // true: el filtro de seguridad retuvo la solicitud y el prestador aún no la ve.
+            'en_revision'        => $this->enRevision(),
             'fecha_programada'   => $this->fecha_programada?->toIso8601String(),
             'created_at'         => $this->created_at?->toIso8601String(),
         ];

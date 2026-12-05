@@ -25,6 +25,7 @@ final class ConsultaCatalogo
             ->withAvg('resenas as calificacion_promedio', 'calificacion')
             ->withCount('resenas')
             ->activos()
+            ->deCuentaActiva()
             ->whereHas(
                 'perfilPrestador',
                 fn ($q) => $q->where('estado_verificacion', PerfilPrestador::ESTADO_VERIFICADO)

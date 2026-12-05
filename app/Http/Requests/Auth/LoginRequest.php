@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Middleware\RechazarCuentasBaneadas;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,6 +48,16 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        // Las credenciales son correctas, pero la cuenta está suspendida: no se abre la sesión.
+        // (Se avisa solo después de validar la contraseña para no revelar qué correos están baneados.)
+        if (Auth::user()?->estaBaneado()) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => RechazarCuentasBaneadas::MENSAJE,
             ]);
         }
 

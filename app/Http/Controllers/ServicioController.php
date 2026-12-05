@@ -48,13 +48,28 @@ class ServicioController extends Controller
                 'fotos',
             ])
             ->activos()
+            ->deCuentaActiva()
             ->whereHas(
                 'perfilPrestador',
                 fn ($q) => $q->where('estado_verificacion', PerfilPrestador::ESTADO_VERIFICADO)
             )
             ->when($categoriaId, fn ($q) => $q->where('categoria_id', $categoriaId))
             // Con ubicación: solo prestadores que atienden ese punto, del más cercano al más lejano.
-            ->when($porCercania, fn ($q) => $q->cercanosA($lat, $lng, $radioKm))
+            // Además se manda una ubicación APROXIMADA (3 decimales, unos 110 m) para los pines del mapa.
+            // El redondeo se hace en SQL: la ubicación exacta nunca sale de la base de datos.
+            ->when($porCercania, fn ($q) => $q
+                ->cercanosA($lat, $lng, $radioKm)
+                ->addSelect([
+                    'lat_aprox' => PerfilPrestador::query()
+                        ->selectRaw('ROUND(perfiles_prestador.latitud, 3)')
+                        ->whereColumn('perfiles_prestador.id', 'servicios.perfil_prestador_id')
+                        ->limit(1),
+                    'lng_aprox' => PerfilPrestador::query()
+                        ->selectRaw('ROUND(perfiles_prestador.longitud, 3)')
+                        ->whereColumn('perfiles_prestador.id', 'servicios.perfil_prestador_id')
+                        ->limit(1),
+                ])
+            )
             // El grupo evita que el orWhere anule el filtro de categoría y de activos.
             ->when($busqueda, fn ($q) => $q->where(function ($w) use ($busqueda) {
                 $w->where('titulo', 'like', "%{$busqueda}%")

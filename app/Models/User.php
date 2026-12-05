@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\AlmacenFotos;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $baneado_en
+ * @property string|null $motivo_baneo
+ * @property int|null $baneado_por
  *
  * @property PerfilPrestador|null $perfilPrestador
  * @property Collection|Pedido[] $pedidos
@@ -66,6 +70,8 @@ class User extends Authenticatable
         'google_id',
         'two_factor_code',
         'foto_path', // la ruta no viaja; el frontend recibe foto_url
+        'motivo_baneo', // nota interna de moderación: solo la lee el panel de administración
+        'baneado_por',
     ];
 
     /** URL pública de la miniatura de perfil (null si no hay foto). */
@@ -75,6 +81,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'baneado_en'        => 'datetime',
         ];
     }
 
@@ -98,6 +105,17 @@ class User extends Authenticatable
     public function esAdmin(): bool
     {
         return $this->hasAnyRole(['admin', 'superadmin']);
+    }
+
+    /** Cuenta suspendida por un administrador: no inicia sesión, no usa la API ni aparece en el catálogo. */
+    public function estaBaneado(): bool
+    {
+        return $this->baneado_en !== null;
+    }
+
+    public function scopeNoBaneados(Builder $query): Builder
+    {
+        return $query->whereNull('baneado_en');
     }
 
     public function esPrestador(): bool

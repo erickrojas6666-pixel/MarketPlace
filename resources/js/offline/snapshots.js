@@ -14,13 +14,17 @@ const pedido = (p, contraparte) => ({
     fecha: fecha(p.fecha_programada ?? p.created_at),
 });
 
-export async function guardarDashboard({ esPrestador, pedidos = [], misPedidos = [], todosLosServicios = [], categorias = [] }) {
-    const lista = esPrestador
-        ? pedidos.map((p) => pedido(p, p.cliente?.nombre))
-        : misPedidos.map((p) => pedido(p, p.servicio?.perfilPrestador?.user?.nombre));
+/** Pestaña Pedidos: guarda los pedidos del usuario (cliente o prestador). */
+export async function guardarPedidos({ esPrestador, pedidos = [] }) {
+    const lista = pedidos.map((p) =>
+        pedido(p, esPrestador ? p.cliente?.nombre : p.servicio?.perfilPrestador?.user?.nombre),
+    );
 
     await guardarSnapshot('pedidos', lista);
+}
 
+/** Inicio: guarda el catálogo y las categorías (los pedidos los guarda la pestaña Pedidos). */
+export async function guardarDashboard({ todosLosServicios = [], categorias = [] }) {
     await guardarSnapshot(
         'catalogo',
         todosLosServicios.slice(0, 50).map((s) => ({

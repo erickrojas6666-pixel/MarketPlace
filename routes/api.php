@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\BusquedaApiController;
+use App\Http\Controllers\Api\DisputaApiController;
 use App\Http\Controllers\Api\PagoApiController;
 use App\Http\Controllers\Api\PedidoApiController;
 use App\Http\Controllers\Api\ResenaApiController;
@@ -25,7 +26,7 @@ Route::prefix('auth')->name('api.auth.')->group(function () {
         ->middleware('throttle:10,1')
         ->name('login');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'no.baneado'])->group(function () {
         Route::get('me', [AuthApiController::class, 'me'])->name('me');
         Route::post('logout', [AuthApiController::class, 'logout'])->name('logout');
     });
@@ -49,7 +50,7 @@ Route::middleware('throttle:60,1')->group(function () {
 });
 
 // 4, 5 y 6 (escritura). Requieren token.
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'no.baneado', 'throttle:60,1'])->group(function () {
     // 4. Pedidos
     Route::get('pedidos', [PedidoApiController::class, 'index'])->name('api.pedidos.index');
     Route::post('pedidos', [PedidoApiController::class, 'store'])->name('api.pedidos.store');
@@ -59,6 +60,12 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::patch('pedidos/{pedido}/estado', [PedidoApiController::class, 'updateEstado'])
         ->whereNumber('pedido')
         ->name('api.pedidos.estado');
+
+    // 4b. Disputa del pedido (RF-38): el cliente la abre; el mediador resuelve desde el panel web.
+    Route::post('pedidos/{pedido}/disputa', [DisputaApiController::class, 'store'])
+        ->whereNumber('pedido')
+        ->middleware('throttle:10,1')
+        ->name('api.pedidos.disputa');
 
     // 5. Pagos (retención y liberación)
     Route::get('pagos', [PagoApiController::class, 'index'])->name('api.pagos.index');
