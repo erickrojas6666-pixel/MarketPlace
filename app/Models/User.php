@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -39,7 +40,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Collection|LogAuditorium[] $registrosAuditoria
  * @property Collection|SuscripcionesPush[] $suscripcionesPush
  */
-class User extends Authenticatable
+/**
+ * Implementa MustVerifyEmail: sin esta interfaz el middleware `verified` deja pasar a cualquiera
+ * (solo bloquea a los modelos que la implementan).
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 

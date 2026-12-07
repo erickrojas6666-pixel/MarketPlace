@@ -177,13 +177,16 @@ class VerificacionDocumentosController extends Controller
     /** Envía la solicitud a revisión (RF-06). Exige el aviso de privacidad aceptado. */
     public function enviar(Request $request): RedirectResponse
     {
-        $perfil = $this->perfil($request);
-
+        // Lo primero: sin el aviso de privacidad aceptado (campo ausente, vacío o en falso) no se
+        // avanza, y el error de validación vuelve a la sesión bajo la clave `acepta_aviso`.
         $request->validate([
-            'acepta_aviso' => ['accepted'],
+            'acepta_aviso' => ['required', 'accepted'],
         ], [
+            'acepta_aviso.required' => 'Debes aceptar el aviso de privacidad para enviar tus documentos.',
             'acepta_aviso.accepted' => 'Debes aceptar el aviso de privacidad para enviar tus documentos.',
         ]);
+
+        $perfil = $this->perfil($request);
 
         if (! $perfil->puedeEditarDocumentos()) {
             throw ValidationException::withMessages(['acepta_aviso' => 'Tu solicitud ya fue enviada.']);

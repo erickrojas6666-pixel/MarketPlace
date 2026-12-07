@@ -27,6 +27,12 @@ class FiltroContenidoTest extends TestCase
             'con espacios'               => ['d r o g a s', FiltroContenido::BLOQUEO],
             'con números por letras'     => ['c0ca1na', FiltroContenido::BLOQUEO],
             'plural'                     => ['quiero armas de fuego', FiltroContenido::BLOQUEO],
+            'letras sueltas tras "y"'    => ['vendo y c o c a i n a', FiltroContenido::BLOQUEO],
+            'letras sueltas y número'    => ['c o c a i n a 2', FiltroContenido::BLOQUEO],
+            'letras sueltas tras "a"'    => ['compro a c o c a i n a', FiltroContenido::BLOQUEO],
+            'acento descompuesto (NFD)'  => ["coca"."i\u{0301}"."na", FiltroContenido::BLOQUEO],
+            'ancho cero'                 => ["coca\u{200B}ina", FiltroContenido::BLOQUEO],
+            'ñ descompuesta no rompe'    => ["Reparar can\u{0303}eri\u{0301}a", FiltroContenido::LIMPIO],
             'revisión'                   => ['hay marihuana en la casa', FiltroContenido::REVISION],
             'fuera de la plataforma'     => ['mejor pagar por fuera', FiltroContenido::REVISION],
         ];

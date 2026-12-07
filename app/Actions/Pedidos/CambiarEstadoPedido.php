@@ -19,8 +19,8 @@ class CambiarEstadoPedido
     /**
      * Roles que el usuario juega en este pedido. Sin usuario, actúa el sistema.
      *
-     * El mediador solo cuenta si NO es parte del pedido: quien resuelve una disputa
-     * no puede ser a la vez cliente o prestador de ese pedido.
+     * El mediador solo cuenta si NO es parte del pedido (quien resuelve una disputa no puede ser
+     * a la vez cliente o prestador de ese pedido) y solo mientras el pedido está en disputa.
      *
      * @return list<string>
      */
@@ -43,7 +43,12 @@ class CambiarEstadoPedido
             $actores[] = TransicionesPedido::PRESTADOR;
         }
 
-        if ($actores === [] && $usuario->hasAnyRole(['mediador', 'superadmin'])) {
+        // Mínimo privilegio: el mediador solo existe para este pedido mientras hay una disputa
+        // abierta sobre él (estado en_disputa). Fuera de ahí es un ajeno más (404), así no puede
+        // leer dirección/comentarios ni cancelar pedidos pagados sin disputa.
+        if ($actores === []
+            && $pedido->estado === Pedido::EN_DISPUTA
+            && $usuario->hasAnyRole(['mediador', 'superadmin'])) {
             $actores[] = TransicionesPedido::MEDIADOR;
         }
 

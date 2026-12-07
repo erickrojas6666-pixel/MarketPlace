@@ -76,7 +76,9 @@ class GeolocalizacionTest extends TestCase
     {
         $cerca = $this->servicioEn(self::LAT + 0.045, self::LNG, titulo: 'A 5 km');        // ≈ 5.0 km al norte
         $medio = $this->servicioEn(self::LAT, self::LNG + 0.09, titulo: 'A 9 km');          // ≈ 9.4 km al este
-        $lejos = $this->servicioEn(self::LAT + 0.18, self::LNG, titulo: 'A 20 km');         // ≈ 20 km
+        // Cobertura de 30 km: el prestador SÍ atiende a 20 km, así que solo la búsqueda del cliente lo excluye (a 10 km)
+        // y lo incluye (a 25 km). Con la cobertura por defecto del helper (15 km) quedaría fuera de ambas por su propio radio.
+        $lejos = $this->servicioEn(self::LAT + 0.18, self::LNG, radioCobertura: 30, titulo: 'A 20 km'); // ≈ 20 km
 
         $ids = $this->cercanos(10)->pluck('id')->all();
 
