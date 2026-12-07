@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Http\Middleware\RechazarCuentasBaneadas;
+use App\Support\Auth\ProteccionLogin;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,6 +46,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            ProteccionLogin::registrarFalloDeCuenta($this->string('email')->toString());
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -62,6 +64,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        ProteccionLogin::limpiarCuenta($this->string('email')->toString());
     }
 
     /**
@@ -71,13 +74,18 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $correo = $this->string('email')->toString();
+
+        if (RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+            $seconds = RateLimiter::availableIn($this->throttleKey());
+        } elseif (ProteccionLogin::cuentaBloqueada($correo)) {
+            // Fuerza bruta distribuida: demasiados fallos contra la cuenta, vengan de la IP que vengan.
+            $seconds = ProteccionLogin::segundosDeBloqueoDeCuenta($correo);
+        } else {
             return;
         }
 
         event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [

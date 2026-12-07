@@ -10,7 +10,7 @@ use App\Models\User;
 class PedidoPolicy
 {
     /** Estados en los que cada parte puede aportar evidencia. */
-    private const SUBE_PRESTADOR = [Pedido::EN_PROGRESO, Pedido::COMPLETADO];
+    private const SUBE_PRESTADOR = [Pedido::EN_PROGRESO, Pedido::COMPLETADO, Pedido::EN_DISPUTA];
     private const SUBE_CLIENTE   = [Pedido::COMPLETADO, Pedido::EN_DISPUTA];
 
     public static function esCliente(User $user, Pedido $pedido): bool

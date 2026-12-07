@@ -31,7 +31,10 @@ class RetenerPago
 
     public function ejecutar(User $cliente, int $pedidoId): Pago
     {
-        $pago = DB::transaction(function () use ($cliente, $pedidoId) {
+        // Cobro, libro de transacciones y cambio del pedido a "pagado" son UNA sola operación:
+        // si el pedido no puede pasar a "pagado", el cobro se deshace (nunca queda dinero retenido
+        // con el pedido todavía en "aceptado").
+        return DB::transaction(function () use ($cliente, $pedidoId) {
             // Se bloquea el pedido: dos pagos simultáneos del mismo pedido se serializan.
             $pedido = Pedido::with('servicio')->whereKey($pedidoId)->lockForUpdate()->first();
 
@@ -82,22 +85,25 @@ class RetenerPago
                 'monto'     => $monto,
             ]);
 
-            return $pago;
-        });
+            // Con el módulo de escrow activo, el pedido pasa a "pagado" (lo marca el sistema).
+            // Con el módulo apagado (por defecto) el flujo del pedido no cambia.
+            if (config('marketplace.escrow_habilitado')) {
+                $error = $this->cambiarEstado->ejecutar($pedido, Pedido::PAGADO, [TransicionesPedido::SISTEMA], $cliente);
 
-        // Con el módulo de escrow activo, el pedido pasa a "pagado" (lo marca el sistema).
-        // Con el módulo apagado (por defecto) el flujo del pedido no cambia.
-        if (config('marketplace.escrow_habilitado')) {
-            $pedido = Pedido::find($pago->pedido_id);
-            $error  = $pedido
-                ? $this->cambiarEstado->ejecutar($pedido, Pedido::PAGADO, [TransicionesPedido::SISTEMA], $cliente)
-                : 'pedido inexistente';
+                if ($error !== null) {
+                    Log::warning('Pago revertido: el pedido no pudo pasar a pagado', [
+                        'pedido_id' => $pedido->id,
+                        'motivo'    => $error,
+                    ]);
 
-            if ($error !== null) {
-                Log::warning('Pago retenido pero el pedido no pasó a pagado', ['pago_id' => $pago->id]);
+                    // La excepción deshace el cobro y el libro de transacciones.
+                    throw ValidationException::withMessages([
+                        'pedido_id' => 'No se pudo completar el pago porque el pedido no admite el cambio de estado. No se te cobró nada.',
+                    ]);
+                }
             }
-        }
 
-        return $pago->load('transacciones');
+            return $pago->load('transacciones');
+        });
     }
 }
