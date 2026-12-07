@@ -1,0 +1,625 @@
+PHPUnit 12.5.40 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.6.0
+Configuration: /home/claude/proj/phpunit.xml
+
+...............................................................  63 / 397 ( 15%)
+............................................................... 126 / 397 ( 31%)
+......FFFFFFFF................................................. 189 / 397 ( 47%)
+............................................................... 252 / 397 ( 63%)
+..................................EE................EEF.EEEEEEE 315 / 397 ( 79%)
+EEEE.EEEEEEEEEEF.............................................EF 378 / 397 ( 95%)
+EEE.EEEEEEEEE.EE.EE                                             397 / 397 (100%)
+
+Time: 00:14.013, Memory: 85.00 MB
+
+There were 42 errors:
+
+1) Tests\Feature\DisputasTest::test_el_prestador_puede_aportar_evidencia_durante_la_disputa
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/DisputasTest.php:140
+/home/claude/proj/tests/Feature/DisputasTest.php:307
+
+2) Tests\Feature\DisputasTest::test_el_mediador_ve_la_evidencia_de_ambas_partes
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/DisputasTest.php:140
+/home/claude/proj/tests/Feature/DisputasTest.php:319
+
+3) Tests\Feature\FotosTest::test_usuario_sube_foto_de_perfil_y_se_guarda_en_webp_con_miniatura
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:92
+
+4) Tests\Feature\FotosTest::test_reemplazar_la_foto_borra_la_anterior
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:111
+
+5) Tests\Feature\FotosTest::test_invitado_no_puede_subir_foto_de_perfil
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:146
+
+6) Tests\Feature\FotosTest::test_usuario_elimina_su_foto_de_perfil
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:153
+
+7) Tests\Feature\FotosTest::test_prestador_verificado_agrega_foto_al_portafolio
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:169
+
+8) Tests\Feature\FotosTest::test_prestador_no_puede_subir_fotos_a_servicio_ajeno
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:182
+
+9) Tests\Feature\FotosTest::test_prestador_no_verificado_no_puede_subir_fotos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:194
+
+10) Tests\Feature\FotosTest::test_cliente_no_puede_subir_fotos_de_portafolio
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:203
+
+11) Tests\Feature\FotosTest::test_portafolio_respeta_el_maximo_por_servicio
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:213
+
+12) Tests\Feature\FotosTest::test_marcar_como_portada_reordena_el_portafolio
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:228
+
+13) Tests\Feature\FotosTest::test_eliminar_foto_de_portafolio_borra_los_archivos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:241
+
+14) Tests\Feature\FotosTest::test_otro_prestador_no_puede_borrar_foto_ajena
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:257
+
+15) Tests\Feature\FotosTest::test_perfil_publico_muestra_el_portafolio_y_no_filtra_rutas_ni_correo
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:271
+
+16) Tests\Feature\FotosTest::test_catalogo_incluye_las_fotos_del_servicio
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:296
+
+17) Tests\Feature\FotosTest::test_prestador_sube_evidencia_en_progreso_y_queda_en_disco_privado_con_auditoria
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:311
+
+18) Tests\Feature\FotosTest::test_no_se_puede_subir_evidencia_si_el_estado_no_lo_permite
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:327
+
+19) Tests\Feature\FotosTest::test_cliente_solo_aporta_evidencia_cuando_el_trabajo_esta_completado
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:338
+
+20) Tests\Feature\FotosTest::test_un_tercero_no_puede_ver_ni_listar_la_evidencia
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:351
+
+21) Tests\Feature\FotosTest::test_las_partes_ven_la_evidencia_por_redireccion_a_url_firmada_sin_cache
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:365
+
+22) Tests\Feature\FotosTest::test_mediador_solo_ve_evidencia_en_disputa_y_deja_rastro
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:383
+
+23) Tests\Feature\FotosTest::test_solo_el_autor_elimina_su_evidencia_y_no_en_disputa
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:402
+
+24) Tests\Feature\FotosTest::test_evidencia_respeta_el_maximo_por_persona
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:422
+
+25) Tests\Feature\FotosTest::test_fotos_de_portafolio_son_independientes_de_las_de_evidencia
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/FotosTest.php:43
+/home/claude/proj/tests/Feature/FotosTest.php:432
+
+26) Tests\Feature\VerificacionDocumentosTest::test_el_documento_se_guarda_cifrado_y_no_como_imagen_legible
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:80
+
+27) Tests\Feature\VerificacionDocumentosTest::test_tipo_de_documento_no_permitido_se_rechaza
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:113
+
+28) Tests\Feature\VerificacionDocumentosTest::test_volver_a_subir_reemplaza_el_documento_y_borra_el_archivo_anterior
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:121
+
+29) Tests\Feature\VerificacionDocumentosTest::test_el_prestador_solo_ve_sus_propios_documentos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:135
+
+30) Tests\Feature\VerificacionDocumentosTest::test_no_se_puede_enviar_sin_los_tres_documentos_ni_sin_aceptar_el_aviso
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:156
+
+31) Tests\Feature\VerificacionDocumentosTest::test_enviar_pasa_a_en_revision_y_bloquea_cambios_de_documentos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:70
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:170
+
+32) Tests\Feature\VerificacionDocumentosTest::test_sin_motivo_el_revisor_no_puede_ver_documentos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:187
+
+33) Tests\Feature\VerificacionDocumentosTest::test_declarar_el_motivo_abre_el_acceso_y_queda_en_auditoria
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:196
+
+34) Tests\Feature\VerificacionDocumentosTest::test_con_acceso_vigente_se_ve_el_documento_y_cada_lectura_se_audita
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:211
+
+35) Tests\Feature\VerificacionDocumentosTest::test_un_acceso_vencido_no_sirve
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:228
+
+36) Tests\Feature\VerificacionDocumentosTest::test_un_archivo_alterado_en_el_almacenamiento_no_se_sirve
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:240
+
+37) Tests\Feature\VerificacionDocumentosTest::test_un_prestador_no_puede_usar_las_rutas_de_revision
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:254
+
+38) Tests\Feature\VerificacionDocumentosTest::test_rechazar_un_documento_exige_motivo
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:265
+
+39) Tests\Feature\VerificacionDocumentosTest::test_aprobar_con_documentos_completos_marca_los_documentos_como_validos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:70
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:295
+
+40) Tests\Feature\VerificacionDocumentosTest::test_no_se_aprueba_con_un_documento_rechazado
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:70
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:308
+
+41) Tests\Feature\VerificacionDocumentosTest::test_la_purga_elimina_el_archivo_de_documentos_resueltos_vencidos
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:342
+
+42) Tests\Feature\VerificacionDocumentosTest::test_la_purga_respeta_los_documentos_recientes_o_de_solicitudes_abiertas
+LogicException: GD extension is not installed.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:77
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:59
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:56
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:63
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:361
+
+--
+
+There were 11 failures:
+
+1) Tests\Feature\AuditoriaHttpTest::test_AU_01_H01_letras_separadas_junto_a_la_conjuncion_y_no_deben_evadir_el_filtro
+evadió el filtro con la configuración real: «vendo y c o c a i n a» (HTTP 201)
+Failed asserting that false is true.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:173
+
+2) Tests\Feature\AuditoriaHttpTest::test_AU_02_H02_unicode_no_debe_evadir_el_filtro
+evadió el filtro (NFD)
+Failed asserting that false is true.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:182
+
+3) Tests\Feature\AuditoriaHttpTest::test_AU_03_H04_un_mediador_ajeno_no_debe_leer_un_pedido_sin_disputa
+el mediador ajeno recibió el pedido (HTTP 200) con: {"direccion_servicio":"Calle Secreta 99","comentarios":"Llaves con el vecino"}
+Failed asserting that 200 is identical to 404.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:193
+
+4) Tests\Feature\AuditoriaHttpTest::test_AU_04_H04_un_mediador_no_debe_cancelar_un_pedido_pagado_sin_disputa
+el mediador canceló un pedido pagado sin disputa (HTTP 200)
+Failed asserting that an array contains 200.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:204
+
+5) Tests\Feature\AuditoriaHttpTest::test_AU_05_H05_usuario_sin_correo_verificado_no_debe_entrar_a_rutas_verified
+usuario sin verificar accedió a /pedidos (HTTP 200)
+Failed asserting that false is true.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:214
+
+6) Tests\Feature\AuditoriaHttpTest::test_AU_06_H06_el_login_no_debe_revelar_si_el_correo_existe_por_tiempo
+existente 199 ms vs inexistente 391 ms (1.96×)
+Failed asserting that 1.961973101466475 is less than 1.4.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:235
+
+7) Tests\Feature\AuditoriaHttpTest::test_AU_07_H07_fuerza_bruta_distribuida_contra_un_correo_debe_bloquearse
+30 intentos fallidos contra la misma cuenta desde 30 IP distintas: nunca hubo bloqueo
+Failed asserting that an array contains 429.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:246
+
+8) Tests\Feature\AuditoriaHttpTest::test_AU_08_H08_si_falla_el_cambio_a_pagado_no_debe_quedar_dinero_retenido_con_pedido_aceptado
+HTTP 201: pago completado por 500.00 pero el pedido sigue en 'aceptado'
+Failed asserting that false is true.
+
+/home/claude/proj/tests/Feature/AuditoriaHttpTest.php:262
+
+9) Tests\Feature\FotosTest::test_rechaza_archivos_que_no_son_imagen_aunque_tengan_extension_jpg
+Session is missing expected key [errors].
+Failed asserting that false is true.
+
+The following exception occurred during the last request:
+
+RuntimeException: La extensión GD con soporte WebP no está disponible en el servidor. in /home/claude/proj/app/Support/Imagenes/ProcesadorImagen.php:33
+Stack trace:
+#0 /home/claude/proj/app/Services/AlmacenFotos.php(54): App\Support\Imagenes\ProcesadorImagen->procesar(Object(Illuminate\Http\Testing\File), 1600, 400)
+#1 /home/claude/proj/app/Http/Controllers/FotoPerfilController.php(20): App\Services\AlmacenFotos->guardar(Object(Illuminate\Http\Testing\File), 'public', 'perfiles/1')
+#2 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App\Http\Controllers\FotoPerfilController->store(Object(Illuminate\Http\Request), Object(App\Services\AlmacenFotos))
+#3 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Http\Controllers\FotoPerfilController), 'store')
+#4 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\Routing\Route->runController()
+#5 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\Routing\Route->run()
+#6 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Routing\Router->{closure:Illuminate\Routing\Router::runRouteWithinStack():833}(Object(Illuminate\Http\Request))
+#7 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#8 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate\Http\Request), Object(Closure))
+#9 /home/claude/proj/app/Http/Middleware/EvitarCacheAutenticado.php(19): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#10 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EvitarCacheAutenticado->handle(Object(Illuminate\Http\Request), Object(Closure))
+#11 /home/claude/proj/vendor/inertiajs/inertia-laravel/src/Middleware.php(122): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#12 /home/claude/proj/app/Http/Middleware/HandleInertiaRequests.php(24): Inertia\Middleware->handle(Object(Illuminate\Http\Request), Object(Closure))
+#13 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\HandleInertiaRequests->handle(Object(Illuminate\Http\Request), Object(Closure))
+#14 /home/claude/proj/app/Http/Middleware/RechazarCuentasBaneadas.php(25): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#15 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\RechazarCuentasBaneadas->handle(Object(Illuminate\Http\Request), Object(Closure))
+#16 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#17 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#18 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php(168): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#19 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php(93): Illuminate\Routing\Middleware\ThrottleRequests->handleRequest(Object(Illuminate\Http\Request), Object(Closure), Array)
+#20 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\ThrottleRequests->handle(Object(Illuminate\Http\Request), Object(Closure), '10', '1')
+#21 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#22 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+#23 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#24 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestForgery->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 /home/claude/proj/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#26 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#28 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+#29 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+#30 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#31 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+#32 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#33 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#34 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#35 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#36 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#37 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#38 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#39 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#40 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Foundation\Http\Kernel->{closure:Illuminate\Foundation\Http\Kernel::dispatchToRouter():197}(Object(Illuminate\Http\Request))
+#41 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#42 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#43 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#44 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#45 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#46 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#47 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#48 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#49 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#50 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#51 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#52 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#53 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#54 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#55 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#56 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#57 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#58 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#59 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#60 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#61 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#62 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#63 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(397): Illuminate\Foundation\Testing\TestCase->call('POST', 'http://localhos...', Array, Array, Array, Array)
+#64 /home/claude/proj/tests/Feature/FotosTest.php(128): Illuminate\Foundation\Testing\TestCase->post('http://localhos...', Array)
+#65 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(1320): Tests\Feature\FotosTest->test_rechaza_archivos_que_no_son_imagen_aunque_tengan_extension_jpg()
+#66 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(1357): PHPUnit\Framework\TestCase->invokeTestMethod('test_rechaza_ar...', Array)
+#67 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(521): PHPUnit\Framework\TestCase->runTest()
+#68 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(98): PHPUnit\Framework\TestCase->runBare()
+#69 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(361): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\FotosTest))
+#70 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestCase->run()
+#71 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestSuite->run()
+#72 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestSuite->run()
+#73 /home/claude/proj/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#74 /home/claude/proj/vendor/phpunit/phpunit/src/TextUI/Application.php(228): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#75 /home/claude/proj/vendor/phpunit/phpunit/phpunit(104): PHPUnit\TextUI\Application->run(Array)
+#76 /home/claude/proj/vendor/bin/phpunit(122): include('/home/claude/pr...')
+#77 {main}
+
+----------------------------------------------------------------------------------
+
+La extensión GD con soporte WebP no está disponible en el servidor.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:1595
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:1706
+/home/claude/proj/tests/Feature/FotosTest.php:129
+
+10) Tests\Feature\GeolocalizacionTest::test_solo_aparecen_los_prestadores_dentro_del_radio_pedido
+Failed asserting that an array contains 3.
+
+/home/claude/proj/tests/Feature/GeolocalizacionTest.php:86
+
+11) Tests\Feature\VerificacionDocumentosTest::test_rechaza_archivos_que_no_son_imagen
+Session is missing expected key [errors].
+Failed asserting that false is true.
+
+The following exception occurred during the last request:
+
+RuntimeException: La extensión GD con soporte WebP no está disponible en el servidor. in /home/claude/proj/app/Support/Imagenes/ProcesadorImagen.php:33
+Stack trace:
+#0 /home/claude/proj/app/Services/AlmacenFotos.php(94): App\Support\Imagenes\ProcesadorImagen->procesar(Object(Illuminate\Http\Testing\File), 2000, 64)
+#1 /home/claude/proj/app/Http/Controllers/VerificacionDocumentosController.php(86): App\Services\AlmacenFotos->guardarCifrado(Object(Illuminate\Http\Testing\File), 'local', 'verificacion/1', 2000)
+#2 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(46): App\Http\Controllers\VerificacionDocumentosController->store(Object(Illuminate\Http\Request), Object(App\Services\AlmacenFotos))
+#3 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Http\Controllers\VerificacionDocumentosController), 'store')
+#4 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\Routing\Route->runController()
+#5 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\Routing\Route->run()
+#6 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Routing\Router->{closure:Illuminate\Routing\Router::runRouteWithinStack():833}(Object(Illuminate\Http\Request))
+#7 /home/claude/proj/vendor/spatie/laravel-permission/src/Middleware/RoleMiddleware.php(42): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#8 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Spatie\Permission\Middleware\RoleMiddleware->handle(Object(Illuminate\Http\Request), Object(Closure), 'prestador')
+#9 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#10 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets->handle(Object(Illuminate\Http\Request), Object(Closure))
+#11 /home/claude/proj/app/Http/Middleware/EvitarCacheAutenticado.php(19): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#12 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\EvitarCacheAutenticado->handle(Object(Illuminate\Http\Request), Object(Closure))
+#13 /home/claude/proj/vendor/inertiajs/inertia-laravel/src/Middleware.php(122): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#14 /home/claude/proj/app/Http/Middleware/HandleInertiaRequests.php(24): Inertia\Middleware->handle(Object(Illuminate\Http\Request), Object(Closure))
+#15 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\HandleInertiaRequests->handle(Object(Illuminate\Http\Request), Object(Closure))
+#16 /home/claude/proj/app/Http/Middleware/RechazarCuentasBaneadas.php(25): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#17 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\Http\Middleware\RechazarCuentasBaneadas->handle(Object(Illuminate\Http\Request), Object(Closure))
+#18 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#19 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#20 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php(168): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#21 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Middleware/ThrottleRequests.php(93): Illuminate\Routing\Middleware\ThrottleRequests->handleRequest(Object(Illuminate\Http\Request), Object(Closure), Array)
+#22 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\ThrottleRequests->handle(Object(Illuminate\Http\Request), Object(Closure), '20', '1')
+#23 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#24 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#26 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestForgery->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 /home/claude/proj/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#28 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+#29 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#30 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+#31 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+#32 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#33 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+#34 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#35 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#36 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#37 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#38 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#39 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#40 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#41 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#42 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Foundation\Http\Kernel->{closure:Illuminate\Foundation\Http\Kernel::dispatchToRouter():197}(Object(Illuminate\Http\Request))
+#43 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}(Object(Illuminate\Http\Request))
+#44 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#45 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#46 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(38): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#47 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#49 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#50 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#51 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#52 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#53 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#54 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#55 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#56 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#57 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#58 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#59 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#60 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#61 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}(Object(Illuminate\Http\Request))
+#62 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#63 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#64 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#65 /home/claude/proj/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(397): Illuminate\Foundation\Testing\TestCase->call('POST', 'http://localhos...', Array, Array, Array, Array)
+#66 /home/claude/proj/tests/Feature/VerificacionDocumentosTest.php(99): Illuminate\Foundation\Testing\TestCase->post('http://localhos...', Array)
+#67 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(1320): Tests\Feature\VerificacionDocumentosTest->test_rechaza_archivos_que_no_son_imagen()
+#68 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(1357): PHPUnit\Framework\TestCase->invokeTestMethod('test_rechaza_ar...', Array)
+#69 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(521): PHPUnit\Framework\TestCase->runTest()
+#70 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(98): PHPUnit\Framework\TestCase->runBare()
+#71 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestCase.php(361): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\VerificacionDocumentosTest))
+#72 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestCase->run()
+#73 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestSuite->run()
+#74 /home/claude/proj/vendor/phpunit/phpunit/src/Framework/TestSuite.php(382): PHPUnit\Framework\TestSuite->run()
+#75 /home/claude/proj/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#76 /home/claude/proj/vendor/phpunit/phpunit/src/TextUI/Application.php(228): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#77 /home/claude/proj/vendor/phpunit/phpunit/phpunit(104): PHPUnit\TextUI\Application->run(Array)
+#78 /home/claude/proj/vendor/bin/phpunit(122): include('/home/claude/pr...')
+#79 {main}
+
+----------------------------------------------------------------------------------
+
+La extensión GD con soporte WebP no está disponible en el servidor.
+
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:1595
+/home/claude/proj/vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:1706
+/home/claude/proj/tests/Feature/VerificacionDocumentosTest.php:102
+
+ERRORS!
+Tests: 397, Assertions: 2133, Errors: 42, Failures: 11.

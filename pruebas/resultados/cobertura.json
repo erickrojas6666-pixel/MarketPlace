@@ -1,0 +1,189 @@
+{
+    "app\/Support\/Pedidos\/TransicionesPedido.php": {
+        "lineas": [
+            17,
+            17
+        ],
+        "ramas": [
+            16,
+            16
+        ],
+        "caminos": [
+            12,
+            13
+        ],
+        "ramas_sin_cubrir": []
+    },
+    "app\/Actions\/Pedidos\/CambiarEstadoPedido.php": {
+        "lineas": [
+            31,
+            42
+        ],
+        "ramas": [
+            26,
+            34
+        ],
+        "caminos": [
+            15,
+            80
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Actions\\Pedidos\\{closure:\/home\/claude\/app\/Actions\/Pedidos\/CambiarEstadoPedido.php:134-134} L134",
+            "App\\Actions\\Pedidos\\{closure:\/home\/claude\/app\/Actions\/Pedidos\/CambiarEstadoPedido.php:134-134} L134",
+            "App\\Actions\\Pedidos\\{closure:\/home\/claude\/app\/Actions\/Pedidos\/CambiarEstadoPedido.php:134-134} L134",
+            "App\\Actions\\Pedidos\\{closure:\/home\/claude\/app\/Actions\/Pedidos\/CambiarEstadoPedido.php:136-136} L136",
+            "App\\Actions\\Pedidos\\CambiarEstadoPedido->ejecutar L74",
+            "App\\Actions\\Pedidos\\CambiarEstadoPedido->ejecutar L79",
+            "App\\Actions\\Pedidos\\CambiarEstadoPedido->ejecutar L82",
+            "App\\Actions\\Pedidos\\CambiarEstadoPedido->notificar L128"
+        ]
+    },
+    "app\/Policies\/PedidoPolicy.php": {
+        "lineas": [
+            12,
+            16
+        ],
+        "ramas": [
+            18,
+            25
+        ],
+        "caminos": [
+            11,
+            23
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Policies\\PedidoPolicy->abrirDisputa L48",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L51",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L51",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L52",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L52",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L53",
+            "App\\Policies\\PedidoPolicy->abrirDisputa L53"
+        ]
+    },
+    "app\/Support\/Chat\/AccesoChat.php": {
+        "lineas": [
+            7,
+            11
+        ],
+        "ramas": [
+            10,
+            14
+        ],
+        "caminos": [
+            6,
+            9
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Support\\Chat\\AccesoChat->contraparte L46",
+            "App\\Support\\Chat\\AccesoChat->contraparte L51",
+            "App\\Support\\Chat\\AccesoChat->contraparte L52",
+            "App\\Support\\Chat\\AccesoChat->contraparte L52"
+        ]
+    },
+    "app\/Support\/Idempotencia.php": {
+        "lineas": [
+            15,
+            15
+        ],
+        "ramas": [
+            12,
+            12
+        ],
+        "caminos": [
+            7,
+            8
+        ],
+        "ramas_sin_cubrir": []
+    },
+    "app\/Actions\/Pagos\/LiberarPago.php": {
+        "lineas": [
+            5,
+            45
+        ],
+        "ramas": [
+            1,
+            19
+        ],
+        "caminos": [
+            1,
+            15
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Actions\\Pagos\\LiberarPago->ejecutar L19",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L21",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L24",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L24",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L24",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L26",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L26",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L31",
+            "App\\Actions\\Pagos\\{closure:\/home\/claude\/app\/Actions\/Pagos\/LiberarPago.php:21-34} L31",
+            "App\\Actions\\Pagos\\LiberarPago->aplicar L63",
+            "App\\Actions\\Pagos\\LiberarPago->aplicar L66",
+            "App\\Actions\\Pagos\\LiberarPago->aplicar L71"
+        ]
+    },
+    "app\/Services\/MercadoPagoService.php": {
+        "lineas": [
+            19,
+            55
+        ],
+        "ramas": [
+            20,
+            47
+        ],
+        "caminos": [
+            4,
+            67
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Services\\MercadoPagoService->reembolsar L90",
+            "App\\Services\\MercadoPagoService->reembolsar L94",
+            "App\\Services\\MercadoPagoService->reembolsar L97",
+            "App\\Services\\MercadoPagoService->reembolsar L105",
+            "App\\Services\\MercadoPagoService->reembolsar L108",
+            "App\\Services\\MercadoPagoService->reembolsar L109",
+            "App\\Services\\MercadoPagoService->reembolsar L110",
+            "App\\Services\\MercadoPagoService->reembolsar L113",
+            "App\\Services\\MercadoPagoService->crearPreferencia L38",
+            "App\\Services\\MercadoPagoService->crearPreferencia L43",
+            "App\\Services\\MercadoPagoService->crearPreferencia L43",
+            "App\\Services\\MercadoPagoService->crearPreferencia L45"
+        ]
+    },
+    "app\/Support\/Moderacion\/FiltroContenido.php": {
+        "lineas": [
+            43,
+            43
+        ],
+        "ramas": [
+            39,
+            39
+        ],
+        "caminos": [
+            13,
+            239
+        ],
+        "ramas_sin_cubrir": []
+    },
+    "app\/Support\/Moderacion\/ModeracionPedidos.php": {
+        "lineas": [
+            6,
+            13
+        ],
+        "ramas": [
+            3,
+            6
+        ],
+        "caminos": [
+            2,
+            5
+        ],
+        "ramas_sin_cubrir": [
+            "App\\Support\\Moderacion\\{closure:\/home\/claude\/app\/Support\/Moderacion\/ModeracionPedidos.php:51-51} L51",
+            "App\\Support\\Moderacion\\ModeracionPedidos->etiquetas L50",
+            "App\\Support\\Moderacion\\ModeracionPedidos->registrarBloqueo L39"
+        ]
+    }
+}

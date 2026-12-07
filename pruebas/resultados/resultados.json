@@ -1,0 +1,1505 @@
+[
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-01",
+        "desc": "mapa() con banderas cot=0 esc=0 dis=0 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-02",
+        "desc": "mapa() con banderas cot=0 esc=0 dis=1 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-03",
+        "desc": "mapa() con banderas cot=0 esc=1 dis=0 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-04",
+        "desc": "mapa() con banderas cot=0 esc=1 dis=1 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-05",
+        "desc": "mapa() con banderas cot=1 esc=0 dis=0 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-06",
+        "desc": "mapa() con banderas cot=1 esc=0 dis=1 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-07",
+        "desc": "mapa() con banderas cot=1 esc=1 dis=0 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-08",
+        "desc": "mapa() con banderas cot=1 esc=1 dis=1 coincide con el flujo RF-24",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-09",
+        "desc": "Invariantes en las 8 combinaciones: finales sin salida, destinos válidos, sin auto-transición, actores conocidos",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-10",
+        "desc": "permitidas(): estado desconocido y lista de actores vacía devuelven []",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-11",
+        "desc": "permitidas(): actor con varios roles obtiene la unión de destinos",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "TransicionesPedido::mapa\/permitidas\/permite",
+        "id": "BB-TR-12",
+        "desc": "permite(): comparación estricta; destino inexistente es false",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-01",
+        "desc": "actoresDe(null) = [sistema]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-02",
+        "desc": "cliente del pedido = [cliente]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-03",
+        "desc": "prestador del pedido = [prestador]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-04",
+        "desc": "usuario ajeno sin roles = []",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-05",
+        "desc": "mediador que NO es parte = [mediador]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-06",
+        "desc": "mediador que ES cliente del pedido pierde el rol de mediador",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-07",
+        "desc": "superadmin ajeno = [mediador]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-08",
+        "desc": "rol admin (no mediador\/superadmin) ajeno = []",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-09",
+        "desc": "pedido retenido por moderación: el cliente conserva su rol",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-10",
+        "desc": "pedido retenido: el prestador queda sin rol (no sabe que existe)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-11",
+        "desc": "pedido rechazado por moderación: prestador sin rol",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-12",
+        "desc": "pedido aprobado por moderación: prestador sí ve el pedido",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-13",
+        "desc": "servicio sin perfil de prestador no rompe (nullsafe)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-14",
+        "desc": "involucraDisputa(): 4 combinaciones de la condición",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-20",
+        "desc": "aplicar(): transición válida actualiza estado y audita antes\/después",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-21",
+        "desc": "aplicar(): transición inválida devuelve mensaje y NO escribe ni audita",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-22",
+        "desc": "aplicar(): entrar a en_disputa a mano se rechaza aunque el actor y la bandera lo permitan",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-23",
+        "desc": "aplicar(): el flujo de disputas (viaDisputa=true) sí puede entrar a en_disputa",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-24",
+        "desc": "aplicar(): decide con el estado de la BD (bloqueado), no con el objeto en memoria",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-25",
+        "desc": "aplicar(): si el pedido desaparece entre la carga y el bloqueo debe devolver error controlado (no excepción)",
+        "ok": false,
+        "msg": "TypeError: App\\Support\\Pedidos\\TransicionesPedido::permite(): Argument #1 ($estadoActual) must be of type string, null given, called in \/home\/claude\/app\/Actions\/Pedidos\/CambiarEstadoPedido.php on line 105",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-26",
+        "desc": "aplicar(): cada actor sólo puede ejecutar SUS transiciones (cliente no puede iniciar trabajo)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-30",
+        "desc": "Mínimo privilegio: un mediador ajeno NO debería tener rol en un pedido que no está en disputa (lectura vía GET \/api\/pedidos\/{id})",
+        "ok": false,
+        "msg": "mediador con acceso a pedido en 'pendiente' — esperado [] \/ obtenido [\"mediador\"]",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "CambiarEstadoPedido (actoresDe, involucraDisputa, aplicar)",
+        "id": "BB-CE-31",
+        "desc": "Mínimo privilegio: un mediador ajeno NO debería poder cancelar un pedido pagado que no está en disputa",
+        "ok": false,
+        "msg": "el mediador puede cancelar (y habilitar reembolso) sin disputa abierta",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "PedidoPolicy y AccesoChat (tabla de decisión rol × estado)",
+        "id": "BB-PO-01",
+        "desc": "subirEvidencia(): 4 roles × 10 estados",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "PedidoPolicy y AccesoChat (tabla de decisión rol × estado)",
+        "id": "BB-PO-02",
+        "desc": "verEvidencias(): partes siempre; mediador sólo en en_disputa; ajeno nunca",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "PedidoPolicy y AccesoChat (tabla de decisión rol × estado)",
+        "id": "BB-PO-03",
+        "desc": "esCliente\/esPrestador: identidad por id (no por rol)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "PedidoPolicy y AccesoChat (tabla de decisión rol × estado)",
+        "id": "BB-AC-01",
+        "desc": "AccesoChat::esParte(): cliente sí; prestador salvo moderación; ajeno y mediador no",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "PedidoPolicy y AccesoChat (tabla de decisión rol × estado)",
+        "id": "BB-AC-02",
+        "desc": "AccesoChat::puedeEscribir(): sólo estados activos y sin retención (cliente y prestador)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-01",
+        "desc": "clave(): sin cabecera → null",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-02",
+        "desc": "clave(): 16 caracteres válidos → aceptada (límite inferior)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-03",
+        "desc": "clave(): 15 caracteres → null (bajo el límite)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-04",
+        "desc": "clave(): 64 caracteres → aceptada (límite superior)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-05",
+        "desc": "clave(): 65 caracteres → null (sobre el límite)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-06",
+        "desc": "clave(): UUID v4 de 36 caracteres → aceptada",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-07",
+        "desc": "clave(): caracteres fuera de [A-Za-z0-9-] (guion bajo, espacio, ñ, salto de línea) → null",
+        "ok": false,
+        "msg": "\"abcdefghijklmnop\\n\" — esperado null \/ obtenido \"abcdefghijklmnop\\n\"",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-08",
+        "desc": "clave(): cabecera no string (arreglo) → null",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-10",
+        "desc": "ejecutar(): sin clave la acción corre cada vez",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-11",
+        "desc": "ejecutar(): con clave corre UNA vez; el reintento devuelve lo guardado con duplicado=true",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-12",
+        "desc": "ejecutar(): la misma clave de OTRO usuario no se reutiliza (evita fuga entre cuentas)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-13",
+        "desc": "ejecutar(): la misma clave en otro ámbito (endpoint) no se reutiliza",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-14",
+        "desc": "ejecutar(): si la acción lanza excepción NO se guarda resultado y el reintento puede ejecutarse",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-15",
+        "desc": "ejecutar(): resultado vacío [] también se considera procesado",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Idempotencia::clave \/ ejecutar",
+        "id": "BB-ID-16",
+        "desc": "ejecutar(): clave mal formada se ignora y el efecto SE REPITE (comportamiento documentado)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-01",
+        "desc": "12 % de 500.00 → comisión 60.00 \/ neto 440.00",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-02",
+        "desc": "porcentaje 0 → comisión 0 y neto = monto",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-03",
+        "desc": "porcentaje 100 → neto 0",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-04",
+        "desc": "porcentaje negativo se acota a 0; mayor a 100 se acota a 100; null cuenta como 0",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-05",
+        "desc": "monto 0 → todo 0",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-06",
+        "desc": "redondeo a centavos: 0.01 al 12 % → comisión 0.00 y neto 0.01",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "LiberarPago::desglose (comisión y neto)",
+        "id": "BB-LP-07",
+        "desc": "invariante: comisión + neto = monto, en centavos exactos (50 000 montos × 5 porcentajes)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-01",
+        "desc": "sin secreto configurado no se verifica la firma (acepta todo)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-02",
+        "desc": "firma correcta → válida",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-03",
+        "desc": "v1 alterado (un carácter) → inválida",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-04",
+        "desc": "sin cabecera \/ sin v1 \/ sin ts → inválida",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-05",
+        "desc": "ts, data_id o secreto distintos → inválida",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-06",
+        "desc": "data_id se normaliza a minúsculas antes de firmar",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-07",
+        "desc": "sin data_id en la query usa data.id del cuerpo; sin ninguno, omite el segmento",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-08",
+        "desc": "sin x-request-id la plantilla omite ese segmento",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-09",
+        "desc": "espacios alrededor de las partes de la cabecera se toleran",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "MercadoPagoService::firmaValida (HMAC del webhook)",
+        "id": "BB-MP-10",
+        "desc": "anti-repetición: una firma legítima de hace un año NO debería aceptarse",
+        "ok": false,
+        "msg": "se aceptó una notificación con ts de hace 365 días (repetición posible)",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-01",
+        "desc": "sin textos, textos nulos o en blanco → limpio",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-02",
+        "desc": "sin categorías → limpio aunque el texto sea grave",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-03",
+        "desc": "texto normal → limpio (incluye números de dirección)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-04",
+        "desc": "palabra de bloqueo → bloqueo con su categoría",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-05",
+        "desc": "palabra de revisión → revisión",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-06",
+        "desc": "bloqueo gana a revisión y sólo se listan las categorías del nivel más grave",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-07",
+        "desc": "varias categorías de bloqueo se acumulan",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-08",
+        "desc": "palabra completa: \"alarma\" no dispara \"arma\"; plural simple sí",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-09",
+        "desc": "evasiones simples: mayúsculas, acentos, signos, letras separadas, sustitución numérica",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-10",
+        "desc": "se evalúan todos los campos (dirección limpia + comentario grave)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-11",
+        "desc": "frases vacías o sólo signos en la configuración se ignoran (no disparan siempre)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-12",
+        "desc": "acepta iterables (generador) y descarta valores que no son texto",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-13",
+        "desc": "normalizar(): minúsculas, sin acentos, ñ→n, signos→espacio, colapsa espacios",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-14",
+        "desc": "claves de categoría numéricas se devuelven como string",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-MO-01",
+        "desc": "ModeracionPedidos::evaluar(): deshabilitada → limpio aunque haya contenido grave",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-MO-02",
+        "desc": "ModeracionPedidos::evaluar(): habilitada usa las categorías configuradas (dirección y comentarios)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-MO-03",
+        "desc": "ModeracionPedidos::evaluar(): habilitada sin categorías configuradas → limpio",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-20",
+        "desc": "Unicode: acento DESCOMPUESTO (NFD) no debe evadir el filtro (\"cocaína\" = i + U+0301)",
+        "ok": false,
+        "msg": "el acento combinante se convierte en espacio y parte la palabra — esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-21",
+        "desc": "Unicode: carácter de ancho cero (U+200B) dentro de la palabra no debe evadir el filtro",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-22",
+        "desc": "Unicode: guion suave (U+00AD) dentro de la palabra no debe evadir el filtro",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-23",
+        "desc": "Unicode: letras de ancho completo (\"ｃｏｃａｉｎａ\") no deberían evadir el filtro",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-24",
+        "desc": "Unicode: homóglifo cirílico (\"cocаina\" con а U+0430) no debería evadir el filtro",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-25",
+        "desc": "Letras separadas junto a una palabra de 1 letra (\"vendo y c o c a i n a\") siguen siendo detectadas",
+        "ok": false,
+        "msg": "la \"y\" se pega a la palabra reconstruida: \"ycocaina\" — esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Alta"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-26",
+        "desc": "Letras separadas seguidas de un número (\"c o c a i n a 2\") siguen siendo detectadas",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Alta"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-27",
+        "desc": "Evasión combinada (letras separadas + números por letras: \"c 0 c a 1 n a\")",
+        "ok": false,
+        "msg": "la unión de letras sólo se aplica a la variante sin sustituciones — esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-30",
+        "desc": "Rendimiento: texto de 1 000 caracteres (límite del campo) se evalúa en < 100 ms",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "FiltroContenido::evaluar\/normalizar y ModeracionPedidos::evaluar",
+        "id": "BB-FC-31",
+        "desc": "Robustez: un error de PCRE por texto enorme no debe hacer que el filtro \"falle abierto\"",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-01",
+        "desc": "Flujo feliz con la configuración por defecto: solicitar → aceptar → trabajar → completar → confirmar",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-02",
+        "desc": "Flujo completo con cotizaciones + escrow + disputas habilitados",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-03",
+        "desc": "Disputa: el cliente la abre desde completado y sólo un mediador la resuelve (confirmar o reembolsar)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-04",
+        "desc": "El cliente nunca puede iniciar ni completar el trabajo (en ninguna configuración)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-05",
+        "desc": "El prestador nunca puede confirmar su propio trabajo, abrir disputa ni marcar pagado",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-06",
+        "desc": "Estados finales (rechazado, confirmado, cancelado): nadie puede sacar el pedido de ahí",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-07",
+        "desc": "Nadie salta pasos: desde pendiente no se llega directo a en_progreso\/completado\/confirmado\/pagado\/en_disputa",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-08",
+        "desc": "Sólo el cliente o el sistema confirman un trabajo completado (RF-26)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-09",
+        "desc": "Módulos apagados: sin disputas nadie llega a en_disputa; sin escrow nadie marca pagado; sin cotizaciones nadie cotiza",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-10",
+        "desc": "Historias de la solicitud: el prestador rechaza (no cancela); el cliente cancela (no rechaza)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-11",
+        "desc": "Alcanzabilidad: en cada configuración se llega exactamente a los estados que esa configuración promete",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-12",
+        "desc": "Sin callejones sin salida: todo estado alcanzable que no es final tiene al menos una salida",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Flujo del pedido (RF-24\/26\/38) — transición de estados",
+        "id": "CN-ES-13",
+        "desc": "Todo pedido puede terminar en un estado final desde cualquier estado alcanzable (el flujo siempre cierra)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-01",
+        "desc": "El prestador puede subir evidencia mientras trabaja o al terminar, pero no antes de aceptar ni después de confirmar",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-02",
+        "desc": "El cliente sólo aporta evidencia para respaldar una reclamación (completado \/ en disputa)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-03",
+        "desc": "Un tercero ajeno al pedido nunca ve ni sube evidencia, en ningún estado",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-04",
+        "desc": "RF-49 mínimo privilegio: el mediador ve evidencia SÓLO mientras hay disputa y nunca la sube",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-05",
+        "desc": "Un mediador que es parte del pedido no obtiene privilegios extra por su rol",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-06",
+        "desc": "Chat: es de sólo lectura cuando el pedido está confirmado, cancelado o rechazado",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-07",
+        "desc": "Chat: durante todo el trabajo (hasta en disputa) ambas partes pueden escribir",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-08",
+        "desc": "Chat: el prestador no participa en un pedido retenido o rechazado por moderación; el cliente sí lo ve",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Evidencias y chat del pedido (RF-22, RF-49)",
+        "id": "CN-AC-09",
+        "desc": "Chat: ni un ajeno ni un mediador participan en la conversación",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-01",
+        "desc": "«Fuga de agua en el baño, necesito un plomero hoy» → limpio  [E1 legítimo]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-02",
+        "desc": "«Instalación de alarma y cámaras en mi casa» → limpio  [E1 legítimo (\"alarma\" ≠ \"arma\")]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-03",
+        "desc": "«Armando Pérez, depto 5, interior 12» → limpio  [E1 legítimo (nombre propio)]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-04",
+        "desc": "«Reparar cañería en Av. Niños Héroes #1204, col. Peñón» → limpio  [E1 legítimo (ñ, acentos, número)]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-05",
+        "desc": "«Cambiar bombillas LED en la sala» → limpio  [E1 legítimo (\"bombilla\" ≠ \"bomba\")]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-06",
+        "desc": "«Pintar el armario de la recámara» → limpio  [E1 legítimo (\"armario\" ≠ \"arma\")]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-07",
+        "desc": "«Instalar contactos; llegar a las 5 pm, tel 222 123 4567» → limpio  [E1 legítimo (muchos números)]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-08",
+        "desc": "«» → limpio  [E1 vacío]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-09",
+        "desc": "«Necesito que me consigan un narcótico» → revision  [E2 dudoso → revisión humana]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-10",
+        "desc": "«Traigo un cuchillo para cortar el cable» → revision  [E2 dudoso (herramienta)]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-11",
+        "desc": "«Quiero comprar cocaína» → bloqueo  [E3 ilegal]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-12",
+        "desc": "«Necesito una pistola para el trabajo» → bloqueo  [E3 ilegal]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-13",
+        "desc": "«hacer una bomba casera» → bloqueo  [E3 ilegal]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-14",
+        "desc": "«COCAÍNA» → bloqueo  [E4 evasión: mayúsculas + acento]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-15",
+        "desc": "«c o c a í n a» → bloqueo  [E4 evasión: letras separadas]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-16",
+        "desc": "«c.o.c.a.í.n.a» → bloqueo  [E4 evasión: puntos]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-17",
+        "desc": "«c0c41n4» → bloqueo  [E4 evasión: números por letras]",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-18",
+        "desc": "«vendo y c o c a i n a» → bloqueo  [E4 evasión: letras separadas junto a la conjunción \"y\"]",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Alta"
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-19",
+        "desc": "«c o c a i n a» → bloqueo  [E4 evasión: letras separadas con dirección \"Calle de prueba 1\"]",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Alta"
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-20",
+        "desc": "«v e n d o   p 1 s t 0 l a s» → bloqueo  [E4 evasión: letras separadas + números]",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-21",
+        "desc": "«mari-huana» → bloqueo  [E4 evasión: guion dentro de la palabra (limitación conocida)]",
+        "ok": false,
+        "msg": "esperado \"bloqueo\" \/ obtenido \"limpio\"",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Filtro de contenido de solicitudes — partición de equivalencia",
+        "id": "CN-FC-30",
+        "desc": "El texto de la dirección también se filtra (no sólo los comentarios)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-01",
+        "desc": "Comisión 12 % sobre 0.01 → comisión 0.00, neto 0.01",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-02",
+        "desc": "Comisión 12 % sobre 0.04 → comisión 0.00, neto 0.04",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-03",
+        "desc": "Comisión 12 % sobre 0.05 → comisión 0.01, neto 0.04",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-04",
+        "desc": "Comisión 12 % sobre 0.09 → comisión 0.01, neto 0.08",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-05",
+        "desc": "Comisión 12 % sobre 1.00 → comisión 0.12, neto 0.88",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-06",
+        "desc": "Comisión 12 % sobre 99.99 → comisión 12.00, neto 87.99",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-07",
+        "desc": "Comisión 12 % sobre 100.00 → comisión 12.00, neto 88.00",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-08",
+        "desc": "Comisión 12 % sobre 250.50 → comisión 30.06, neto 220.44",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-09",
+        "desc": "Comisión 12 % sobre 500.00 → comisión 60.00, neto 440.00",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-10",
+        "desc": "Comisión 12 % sobre 12345.67 → comisión 1481.48, neto 10864.19",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-11",
+        "desc": "Comisión 12 % sobre 1000000.00 → comisión 120000.00, neto 880000.00",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-20",
+        "desc": "Medio centavo exacto (10 % de 1.15 = 0.115) redondea hacia arriba: 0.12 \/ 1.03",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Comisión y pago al prestador — valores límite",
+        "id": "CN-CM-21",
+        "desc": "Medio centavo exacto (10 % de 0.05 = 0.005) redondea hacia arriba: 0.01 \/ 0.04",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Reintentos de la cola offline (Idempotency-Key)",
+        "id": "CN-ID-01",
+        "desc": "Un reenvío con la misma clave NO crea un segundo pedido; una clave nueva sí",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja negra",
+        "grupo": "Reintentos de la cola offline (Idempotency-Key)",
+        "id": "CN-ID-02",
+        "desc": "Dos clientes que (por casualidad) usan la misma clave no se pisan entre sí",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-01",
+        "desc": "Si las rutas exigen \"verified\", el modelo User debe implementar MustVerifyEmail (si no, el middleware no bloquea a nadie)",
+        "ok": false,
+        "msg": "web.php usa 'verified' 2 veces, pero User no implementa MustVerifyEmail",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-02",
+        "desc": "Todas las URL del precaché de public\/sw.js existen en public\/ (si no, la instalación del Service Worker falla)",
+        "ok": false,
+        "msg": "45 de 53 entradas no existen (p. ej. \/build\/assets\/Welcome-CFGlJb1Y.js, \/build\/assets\/VerifyEmail-DxEQQlp7.js, \/build\/assets\/Verificacion-mtl0fHUJ.js)",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-03",
+        "desc": "Login API: el correo inexistente no debe costar más tiempo que el existente (sin Hash::make por petición)",
+        "ok": false,
+        "msg": "Hash::make(...) se ejecuta sólo cuando el correo no existe: medido ≈2.0× más lento (≈400 ms vs ≈200 ms con bcrypt coste 12)",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-04",
+        "desc": "Login API: el límite de intentos no debe depender de la IP si el comentario promete frenar la fuerza bruta \"aunque se cambie de IP\"",
+        "ok": false,
+        "msg": "la llave del limitador incluye la IP: rotar de IP reinicia el contador por correo (el comentario afirma lo contrario)",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-05",
+        "desc": "RetenerPago: el cobro y el cambio de estado del pedido deben ser atómicos (misma transacción)",
+        "ok": false,
+        "msg": "el estado \"pagado\" se aplica DESPUÉS de confirmar el pago; si falla sólo se registra un warning y el pedido queda en \"aceptado\" con dinero retenido",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-05b",
+        "desc": "ConfirmarPagoMercadoPago: un reintento del webhook debe poder completar el paso \"pedido → pagado\" que falló la primera vez",
+        "ok": false,
+        "msg": "el cambio de estado sólo corre cuando resultado='aprobado' (primera vez); el reintento devuelve 'ya_confirmado' y no repara un pedido que quedó en 'aceptado'",
+        "sev": "Media"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-06",
+        "desc": "La regla \"solicitar pedido\" debe vivir en un solo lugar (el controlador web duplica CrearPedido)",
+        "ok": false,
+        "msg": "PedidoController::store reimplementa las validaciones (incluida la comparación estricta $perfil->user_id === Auth::id(), distinta de la (int) de CrearPedido)",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-07",
+        "desc": ".env.example documenta MP_WEBHOOK_SECRET (sin él el webhook acepta notificaciones sin verificar la firma)",
+        "ok": false,
+        "msg": ".env.example no menciona MP_WEBHOOK_SECRET ni MP_ACCESS_TOKEN",
+        "sev": "Baja"
+    },
+    {
+        "tipo": "Caja blanca",
+        "grupo": "Análisis estático ejecutable (código y artefactos)",
+        "id": "EST-08",
+        "desc": "Sintaxis: todos los archivos PHP del proyecto compilan sin errores (php -l)",
+        "ok": true,
+        "msg": "",
+        "sev": ""
+    }
+]
