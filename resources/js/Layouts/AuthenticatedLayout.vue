@@ -12,6 +12,11 @@ const page = usePage()
 // Ambos flags los calcula HandleInertiaRequests a partir de los roles de Spatie.
 const esAdmin = computed(() => !!page.props.auth?.user?.esAdmin)
 const esPrestador = computed(() => !!page.props.auth?.user?.esPrestador)
+// Mediador o superadmin: ven la cola de disputas (rutas /mediacion).
+const esMediador = computed(() => !!page.props.auth?.user?.esMediador)
+// Pestaña "Pedidos": para clientes y prestadores (no para administradores ni mediadores puros).
+const veePedidos = computed(() => esPrestador.value || !!page.props.auth?.user?.esCliente)
+const pedidosPorAtender = computed(() => Number(page.props.pedidosPorAtender) || 0)
 const rol = computed(() => (esAdmin.value ? 'Admin' : esPrestador.value ? 'Prestador' : 'Cliente'))
 
 const cerrarMenu = () => (menuAbierto.value = false)
@@ -25,6 +30,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPresionarTecla))
 const iconos = {
   inicio: ['M3 12l9-9 9 9', 'M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10'],
   explorar: ['M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
+  pedidos: ['M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'],
   prestador: [
     'M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z',
     'M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2',
@@ -36,6 +42,7 @@ const iconos = {
   ],
   salir: ['M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'],
   cerrar: ['M6 18L18 6M6 6l12 12'],
+  disputas: ['M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3'],
 }
 
 // Clases de los enlaces del menú superior (el enlace activo va en dorado)
@@ -63,11 +70,44 @@ const secciones = computed(() => {
     },
   ]
 
+  if (veePedidos.value) {
+    principal.push({
+      nombre: pedidosPorAtender.value > 0 ? `Pedidos (${pedidosPorAtender.value} por atender)` : 'Pedidos',
+      href: route('pedidos.index'),
+      activo: !!route().current('pedidos.index'),
+      icono: 'pedidos',
+    })
+  }
+
+  if (esAdmin.value) {
+    principal.push({
+      nombre: 'Moderación',
+      href: route('admin.moderacion.index'),
+      activo: !!route().current('admin.moderacion.*'),
+      icono: 'disputas',
+    })
+  }
+
+  if (esMediador.value) {
+    principal.push({
+      nombre: 'Disputas',
+      href: route('mediacion.disputas.index'),
+      activo: !!route().current('mediacion.*'),
+      icono: 'disputas',
+    })
+  }
+
   if (esPrestador.value) {
     principal.push({
       nombre: 'Mi perfil de prestador',
       href: route('prestador.perfil.edit'),
       activo: !!route().current('prestador.perfil.edit'),
+      icono: 'prestador',
+    })
+    principal.push({
+      nombre: 'Verificación de identidad',
+      href: route('prestador.verificacion.show'),
+      activo: !!route().current('prestador.verificacion.*'),
       icono: 'prestador',
     })
   }
@@ -150,6 +190,39 @@ const cajaEscritorioSalir =
                   Explorar Servicios
                 </Link>
 
+                <!-- Pedidos: los recibidos (prestador) o los solicitados (cliente) -->
+                <Link
+                  v-if="veePedidos"
+                  :href="route('pedidos.index')"
+                  :class="claseEnlace(route().current('pedidos.index'))"
+                >
+                  Pedidos
+                  <span
+                    v-if="pedidosPorAtender > 0"
+                    class="ms-2 min-w-5 h-5 px-1.5 rounded-full bg-acento text-principal text-[11px] font-extrabold inline-flex items-center justify-center"
+                    :aria-label="`${pedidosPorAtender} por atender`"
+                  >
+                    {{ pedidosPorAtender }}
+                  </span>
+                </Link>
+
+                <!-- Cola de disputas: solo mediador o superadmin -->
+                <Link
+                  v-if="esMediador"
+                  :href="route('mediacion.disputas.index')"
+                  :class="claseEnlace(route().current('mediacion.*'))"
+                >
+                  Disputas
+                </Link>
+
+                <Link
+                  v-if="esAdmin"
+                  :href="route('admin.moderacion.index')"
+                  :class="claseEnlace(route().current('admin.moderacion.*'))"
+                >
+                  Moderación
+                </Link>
+
                 <!-- "Perfil Prestador" solo para usuarios con rol prestador -->
                 <Link
                   v-if="esPrestador"
@@ -157,6 +230,14 @@ const cajaEscritorioSalir =
                   :class="claseEnlace(route().current('prestador.perfil.edit'))"
                 >
                   Perfil Prestador
+                </Link>
+
+                <Link
+                  v-if="esPrestador"
+                  :href="route('prestador.verificacion.show')"
+                  :class="claseEnlace(route().current('prestador.verificacion.*'))"
+                >
+                  Verificación
                 </Link>
               </div>
             </div>
@@ -203,6 +284,15 @@ const cajaEscritorioSalir =
                           </svg>
                         </span>
                         Perfil prestador
+                      </Link>
+
+                      <Link v-if="esPrestador" :href="route('prestador.verificacion.show')" :class="itemEscritorio">
+                        <span :class="cajaEscritorio">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                          </svg>
+                        </span>
+                        Verificación de identidad
                       </Link>
 
                       <Link :href="route('profile.edit')" :class="itemEscritorio">

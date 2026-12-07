@@ -6,7 +6,49 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 const props = defineProps({
   usuarios: Object,
   roles: { type: Array, default: () => [] },
+  filtros: { type: Object, default: () => ({ q: null, baneados: false }) },
+  minMotivoBaneo: { type: Number, default: 10 },
 })
+
+/* ---------- Búsqueda y filtro de cuentas baneadas ---------- */
+const busqueda = ref(props.filtros?.q ?? '')
+const soloBaneados = ref(!!props.filtros?.baneados)
+
+const aplicarFiltros = () => {
+  router.get(
+    route('admin.usuarios.index'),
+    { q: busqueda.value || undefined, baneados: soloBaneados.value ? 1 : undefined },
+    { preserveState: true, preserveScroll: true, replace: true }
+  )
+}
+let temporizador = null
+const alEscribir = () => {
+  clearTimeout(temporizador)
+  temporizador = setTimeout(aplicarFiltros, 350)
+}
+
+/* ---------- Baneo ---------- */
+const usuarioABanear = ref(null)
+const formBaneo = useForm({ motivo: '' })
+
+const abrirBaneo = (u) => {
+  usuarioABanear.value = u
+  formBaneo.reset()
+  formBaneo.clearErrors()
+}
+const cerrarBaneo = () => (usuarioABanear.value = null)
+const confirmarBaneo = () => {
+  formBaneo.post(route('admin.usuarios.banear', usuarioABanear.value.id), {
+    preserveScroll: true,
+    onSuccess: cerrarBaneo,
+  })
+}
+const reactivar = (u) => {
+  if (confirm(`¿Reactivar la cuenta de "${nombreDe(u)}"?`)) {
+    router.delete(route('admin.usuarios.reactivar', u.id), { preserveScroll: true })
+  }
+}
+const estaBaneado = (u) => !!u.baneado_en
 
 const page = usePage()
 const yo = computed(() => page.props.auth.user)
@@ -249,6 +291,24 @@ const iconos = {
             </span>
           </div>
 
+          <div class="px-6 pb-4 flex flex-col sm:flex-row gap-3 sm:items-center">
+            <div class="flex-1">
+              <label for="buscar-usuarios" class="sr-only">Buscar usuarios</label>
+              <input
+                id="buscar-usuarios"
+                v-model="busqueda"
+                @input="alEscribir"
+                type="search"
+                placeholder="Buscar por nombre o correo..."
+                class="block w-full rounded-xl border-slate-300 focus:border-principal focus:ring-principal text-sm shadow-sm py-2 px-3 placeholder:text-slate-400"
+              />
+            </div>
+            <label for="solo-baneados" class="inline-flex items-center gap-2 text-sm font-bold text-principal">
+              <input id="solo-baneados" v-model="soloBaneados" @change="aplicarFiltros" type="checkbox" class="rounded border-slate-300 text-principal focus:ring-principal" />
+              Solo cuentas baneadas
+            </label>
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-grafito">
               <thead class="bg-niebla/60 text-xs uppercase tracking-wider font-bold text-principal">
@@ -271,6 +331,9 @@ const iconos = {
                           <span v-if="esMiUsuario(u)" class="ml-1 text-[10px] font-bold uppercase tracking-wider text-acento">(tú)</span>
                         </p>
                         <p class="text-xs text-gris-medio truncate">{{ u.email }}</p>
+                        <p v-if="estaBaneado(u)" class="mt-0.5 text-[11px] font-bold text-red-700" :title="u.motivo_baneo || ''">
+                          Baneada<template v-if="u.motivo_baneo"> · {{ u.motivo_baneo }}</template>
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -301,6 +364,20 @@ const iconos = {
                           <path stroke-linecap="round" stroke-linejoin="round" :d="iconos.editar" />
                         </svg>
                         Editar
+                      </button>
+                      <button
+                        v-if="!esMiUsuario(u) && puedeGestionar(u) && !estaBaneado(u)"
+                        @click="abrirBaneo(u)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-700 text-xs font-bold rounded-xl border-2 border-amber-200 hover:border-amber-300 transition active:scale-95"
+                      >
+                        Banear
+                      </button>
+                      <button
+                        v-if="estaBaneado(u) && puedeGestionar(u)"
+                        @click="reactivar(u)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-green-50 text-green-700 text-xs font-bold rounded-xl border-2 border-green-200 hover:border-green-300 transition active:scale-95"
+                      >
+                        Reactivar
                       </button>
                       <button
                         v-if="!esMiUsuario(u) && puedeGestionar(u)"
@@ -341,6 +418,50 @@ const iconos = {
             </template>
           </nav>
         </div>
+      </div>
+    </div>
+
+    <!-- Diálogo: banear cuenta -->
+    <div
+      v-if="usuarioABanear"
+      class="fixed inset-0 bg-principal/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+      role="dialog"
+      aria-modal="true"
+      @click.self="cerrarBaneo"
+    >
+      <div class="bg-white rounded-3xl border-2 border-slate-200/90 max-w-md w-full p-7 space-y-4 shadow-2xl">
+        <h3 class="text-lg font-extrabold text-principal">Banear a {{ nombreDe(usuarioABanear) }}</h3>
+        <p class="text-sm text-gris-medio">
+          No podrá iniciar sesión ni usar la API, su sesión se cierra y sus servicios dejan de verse en el catálogo.
+          Puedes reactivar la cuenta cuando quieras.
+        </p>
+        <form @submit.prevent="confirmarBaneo" class="space-y-4">
+          <div>
+            <label for="motivo-baneo-usuario" class="block text-principal font-bold text-xs uppercase tracking-wider mb-1.5">Motivo del baneo</label>
+            <textarea
+              id="motivo-baneo-usuario"
+              v-model="formBaneo.motivo"
+              rows="3"
+              maxlength="500"
+              :placeholder="`Mínimo ${minMotivoBaneo} caracteres`"
+              class="block w-full rounded-xl border-slate-300 focus:border-principal focus:ring-principal text-sm shadow-sm py-2 px-3 placeholder:text-slate-400"
+            ></textarea>
+            <span v-if="formBaneo.errors.motivo" class="block mt-1 text-xs font-semibold text-red-600">{{ formBaneo.errors.motivo }}</span>
+          </div>
+          <div class="flex gap-3">
+            <button type="button" @click="cerrarBaneo" class="flex-1 py-2.5 bg-white hover:bg-slate-50 text-grafito text-sm font-bold rounded-xl border-2 border-slate-200 transition active:scale-95">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              :disabled="formBaneo.processing || formBaneo.motivo.trim().length < minMotivoBaneo"
+              class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-md transition active:scale-95"
+              :class="{ 'opacity-50 cursor-not-allowed': formBaneo.processing || formBaneo.motivo.trim().length < minMotivoBaneo }"
+            >
+              Banear cuenta
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </AuthenticatedLayout>

@@ -46,6 +46,12 @@ class Servicio extends Model
         return $query->where('activo', true);
     }
 
+    /** Servicios de prestadores cuya cuenta no está baneada (el baneo es reversible: no se toca `activo`). */
+    public function scopeDeCuentaActiva(Builder $query): Builder
+    {
+        return $query->whereHas('perfilPrestador.user', fn ($u) => $u->whereNull('baneado_en'));
+    }
+
     /**
      * Servicios cuyo prestador atiende el punto (lat, lng) dentro de $km.
      * Agrega el atributo `distancia_km` y ordena del más cercano al más lejano.

@@ -73,6 +73,25 @@ const cambiarEstadoServicio = (servId) => {
   router.patch(route('servicios.toggle', servId), {}, { preserveScroll: true })
 }
 
+// --- Portafolio plegable: qué servicios están abiertos ---
+// Con un solo servicio entra abierto; con varios, todos entran plegados.
+const abiertos = ref(props.serviciosPropios.length === 1 ? { [props.serviciosPropios[0].id]: true } : {})
+
+const todosAbiertos = computed(
+  () => props.serviciosPropios.length > 0 && props.serviciosPropios.every((s) => abiertos.value[s.id])
+)
+
+const alternarServicio = (id) => {
+  abiertos.value[id] = !abiertos.value[id]
+}
+
+const alternarTodos = () => {
+  const abrir = !todosAbiertos.value
+  props.serviciosPropios.forEach((s) => {
+    abiertos.value[s.id] = abrir
+  })
+}
+
 /* ---------- Ayudas visuales ---------- */
 const estado = computed(() => props.perfil?.estado_verificacion)
 const estaVerificado = computed(() => ['verificado', 'aprobado'].includes(estado.value))
@@ -398,24 +417,36 @@ const iconos = {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-extrabold text-principal tracking-tight">Fotos de tus servicios</h2>
-            <p class="text-xs text-gris-medio mt-0.5">La primera foto de cada servicio es la portada que ven los clientes en el catálogo.</p>
+            <p class="text-xs text-gris-medio mt-0.5">La primera foto de cada servicio es la portada que ven los clientes en el catálogo. Toca un servicio para ver y administrar sus fotos.</p>
           </div>
-          <a
-            v-if="estaVerificado"
-            :href="route('prestadores.show', perfil.id)"
-            class="text-xs font-bold text-principal hover:underline"
-          >
-            Ver mi perfil público →
-          </a>
+          <div class="flex items-center gap-4">
+            <button
+              v-if="serviciosPropios.length > 1"
+              type="button"
+              @click="alternarTodos"
+              class="text-xs font-bold text-principal hover:underline"
+            >
+              {{ todosAbiertos ? 'Plegar todos' : 'Abrir todos' }}
+            </button>
+            <a
+              v-if="estaVerificado"
+              :href="route('prestadores.show', perfil.id)"
+              class="text-xs font-bold text-principal hover:underline"
+            >
+              Ver mi perfil público →
+            </a>
+          </div>
         </div>
 
-        <div
-          v-for="s in serviciosPropios"
-          :key="s.id"
-          class="bg-white rounded-3xl p-6 border-2 border-slate-200/90 shadow-md space-y-4"
-        >
-          <h3 class="text-base font-extrabold text-principal">{{ s.titulo }}</h3>
-          <PortafolioServicio :servicio="s" :max="maxFotosServicio" />
+        <div class="space-y-3">
+          <PortafolioServicio
+            v-for="s in serviciosPropios"
+            :key="s.id"
+            :servicio="s"
+            :max="maxFotosServicio"
+            :abierto="!!abiertos[s.id]"
+            @alternar="alternarServicio"
+          />
         </div>
       </section>
     </div>

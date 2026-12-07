@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Services\AlmacenFotos;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -23,6 +25,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $baneado_en
+ * @property string|null $motivo_baneo
+ * @property int|null $baneado_por
  *
  * @property PerfilPrestador|null $perfilPrestador
  * @property Collection|Pedido[] $pedidos
@@ -35,7 +40,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Collection|LogAuditorium[] $registrosAuditoria
  * @property Collection|SuscripcionesPush[] $suscripcionesPush
  */
-class User extends Authenticatable
+/**
+ * Implementa MustVerifyEmail: sin esta interfaz el middleware `verified` deja pasar a cualquiera
+ * (solo bloquea a los modelos que la implementan).
+ */
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
@@ -66,6 +75,8 @@ class User extends Authenticatable
         'google_id',
         'two_factor_code',
         'foto_path', // la ruta no viaja; el frontend recibe foto_url
+        'motivo_baneo', // nota interna de moderación: solo la lee el panel de administración
+        'baneado_por',
     ];
 
     /** URL pública de la miniatura de perfil (null si no hay foto). */
@@ -75,6 +86,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'baneado_en'        => 'datetime',
         ];
     }
 
@@ -98,6 +110,17 @@ class User extends Authenticatable
     public function esAdmin(): bool
     {
         return $this->hasAnyRole(['admin', 'superadmin']);
+    }
+
+    /** Cuenta suspendida por un administrador: no inicia sesión, no usa la API ni aparece en el catálogo. */
+    public function estaBaneado(): bool
+    {
+        return $this->baneado_en !== null;
+    }
+
+    public function scopeNoBaneados(Builder $query): Builder
+    {
+        return $query->whereNull('baneado_en');
     }
 
     public function esPrestador(): bool

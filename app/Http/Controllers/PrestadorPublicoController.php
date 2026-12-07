@@ -23,7 +23,10 @@ class PrestadorPublicoController extends Controller
     {
         abort_unless($perfil->estaVerificado(), 404);
 
-        $perfil->load('user:id,nombre,foto_path');
+        $perfil->load('user:id,nombre,foto_path,baneado_en');
+
+        // Prestador baneado: su escaparate deja de existir mientras dure la suspensión.
+        abort_if($perfil->user?->estaBaneado(), 404);
 
         $servicios = $perfil->servicios()
             ->activos()
